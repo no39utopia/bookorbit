@@ -87,6 +87,8 @@ const props = withDefaults(
     metadataEditable?: boolean
     canDelete?: boolean
     readOnlySelection?: boolean
+    /** The user's library roles allow downloading every selected book. */
+    downloadable?: boolean
     /** Present when the user may merge books here; its reason says why this selection cannot be merged. */
     merge?: MergeSelectionState | null
     /** Present when the user may link books here; its reason says why this selection cannot be linked. */
@@ -148,10 +150,10 @@ const fieldValue = ref('')
 const slots = useSlots()
 const hasCustomContent = computed(() => Boolean(slots.content))
 const canBulkActions = computed(() => !isDemoRestrictedAccount.value)
-const canDownload = computed(() => hasPermission('library_download') && canBulkActions.value)
+const canDownload = computed(() => props.downloadable === true && canBulkActions.value)
 const canExportGuides = computed(() => hasPermission('library_generate_story_guide') && canBulkActions.value)
-const canEditMetadata = computed(() => hasPermission('library_edit_metadata') && canBulkActions.value && props.metadataEditable !== false)
-const canMoveToLibrary = computed(() => hasPermission('library_edit_metadata') && canBulkActions.value && props.metadataEditable !== false)
+const canEditMetadata = computed(() => props.metadataEditable === true && canBulkActions.value)
+const canMoveToLibrary = computed(() => props.metadataEditable === true && canBulkActions.value)
 const canMerge = computed(() => props.merge !== null && canBulkActions.value)
 const canLink = computed(() => props.link !== null && canBulkActions.value)
 const mergeDisabledText = computed(() => {

@@ -40,6 +40,7 @@ function handleRemoveFromCollection() {
     :read-only-selection="page.readOnlySelection"
     :metadata-editable="page.canEditSelectionMetadata"
     :can-delete="page.canDeleteSelection"
+    :downloadable="page.canDownloadSelection"
     :visible="page.selectionMode"
     :count="page.selectedCount"
     :in-flight="page.inFlight"

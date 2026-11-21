@@ -49,10 +49,7 @@ const showSendDialog = ref(false)
 const anyRefreshing = computed(() => refreshing.value || isRefreshing(props.book.id))
 const { offersStoryGuide, offersReadAloud } = useBookCreateActions(() => props.book)
 /** The rule under Book Details only separates something; an account that can do nothing more gets none. */
-const hasMoreActions = computed(
-  () =>
-    hasPermission('library_edit_metadata') || canEditMetadata.value || offersStoryGuide.value || offersReadAloud.value || hasPermission('email_send'),
-)
+const hasMoreActions = computed(() => canEditMetadata.value || offersStoryGuide.value || offersReadAloud.value || hasPermission('email_send'))
 
 function handleAction(type: BookActionType) {
   emit('action', type)
@@ -113,7 +110,7 @@ async function handleRefresh() {
           {{ t('book.table.actions.bookDetails') }}
         </DropdownMenuItem>
         <DropdownMenuSeparator v-if="hasMoreActions" />
-        <DropdownMenuItem v-if="hasPermission('library_edit_metadata')" @click="handleAddToCollection">
+        <DropdownMenuItem v-if="canEditMetadata" @click="handleAddToCollection">
           <FolderPlus :size="13" class="mr-2" />
           {{ t('book.table.actions.addToCollection') }}
         </DropdownMenuItem>
