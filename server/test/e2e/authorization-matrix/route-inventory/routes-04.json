@@ -529,7 +529,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -629,7 +629,7 @@
     "methodName": "update",
     "httpMethod": "PATCH",
     "path": "/libraries/:id",
-    "permissions": ["Permission.ManageLibraries"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -642,7 +642,7 @@
     "methodName": "remove",
     "httpMethod": "DELETE",
     "path": "/libraries/:id",
-    "permissions": ["Permission.ManageLibraries"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -655,12 +655,12 @@
     "methodName": "prescan",
     "httpMethod": "POST",
     "path": "/libraries/prescan",
-    "permissions": ["Permission.ManageLibraries"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "read"
   },
   {
     "file": "server/src/modules/library/library.controller.ts",
@@ -672,7 +672,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -694,12 +694,17 @@
     "methodName": "getAddedAtRecompute",
     "httpMethod": "GET",
     "path": "/libraries/:id/recompute-added-at",
-    "permissions": ["Permission.ManageLibraries"],
-    "libraryAccess": ["'editor'"],
+    "permissions": [],
+    "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.ManageLibraries",
+      "resource": "library",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/library/library.controller.ts",
@@ -707,12 +712,17 @@
     "methodName": "recomputeAddedAt",
     "httpMethod": "POST",
     "path": "/libraries/:id/recompute-added-at",
-    "permissions": ["Permission.ManageLibraries"],
-    "libraryAccess": ["'editor'"],
+    "permissions": [],
+    "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.ManageLibraries",
+      "resource": "library",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/library/library.controller.ts",
@@ -720,12 +730,17 @@
     "methodName": "writeMetadataToFiles",
     "httpMethod": "POST",
     "path": "/libraries/:id/write-metadata-to-files",
-    "permissions": ["Permission.LibraryEditMetadata"],
-    "libraryAccess": ["'editor'"],
+    "permissions": [],
+    "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "library",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/library/library.controller.ts",
@@ -733,7 +748,7 @@
     "methodName": "getAccess",
     "httpMethod": "GET",
     "path": "/libraries/:libraryId/access",
-    "permissions": ["Permission.ManageLibraries"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -746,7 +761,7 @@
     "methodName": "grantAccess",
     "httpMethod": "POST",
     "path": "/libraries/:libraryId/access",
-    "permissions": ["Permission.ManageLibraries"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -869,5 +884,96 @@
     "allowDefault": false,
     "useGuards": [],
     "apiKey": "write"
+  },
+  {
+    "file": "server/src/modules/library/library.controller.ts",
+    "className": "LibraryController",
+    "methodName": "createPersonal",
+    "httpMethod": "POST",
+    "path": "/libraries/personal",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
+  },
+  {
+    "file": "server/src/modules/library/library.controller.ts",
+    "className": "LibraryController",
+    "methodName": "administration",
+    "httpMethod": "GET",
+    "path": "/libraries/administration",
+    "permissions": ["Permission.ManageLibraries"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/library/library.controller.ts",
+    "className": "LibraryController",
+    "methodName": "assignableUsers",
+    "httpMethod": "GET",
+    "path": "/libraries/:id/assignable-users",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/library/library.controller.ts",
+    "className": "LibraryController",
+    "methodName": "capabilities",
+    "httpMethod": "GET",
+    "path": "/libraries/capabilities",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/library/library.controller.ts",
+    "className": "LibraryController",
+    "methodName": "getAdministrativeSettings",
+    "httpMethod": "GET",
+    "path": "/libraries/:id/settings",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": ["LibraryAdministratorModeGuard"],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/library/library.controller.ts",
+    "className": "LibraryController",
+    "methodName": "creationAssignableUsers",
+    "httpMethod": "GET",
+    "path": "/libraries/assignable-users",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/library/library.controller.ts",
+    "className": "LibraryController",
+    "methodName": "settingsInventory",
+    "httpMethod": "GET",
+    "path": "/libraries/settings-inventory",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": ["LibraryAdministratorModeGuard"],
+    "apiKey": "read"
   }
 ]

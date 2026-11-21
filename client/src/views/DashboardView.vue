@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { useLibraryCapabilities } from '@/features/library/composables/useLibraryCapabilities'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { AlertTriangle, Loader2, RefreshCw, Settings2, Sparkles } from '@lucide/vue'
 
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { getDashboardGreetingLabel } from '@/features/dashboard/lib/greeting'
-import { usePermissions } from '@/features/auth/composables/usePermissions'
 import { useLibraries } from '@/features/library/composables/useLibraries'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import DashboardBoard from '@/features/dashboard/components/DashboardBoard.vue'
@@ -16,7 +16,7 @@ import { useSmartScopes } from '@/features/smart-scope/composables/useSmartScope
 
 const props = defineProps<{ returningFromPdf?: boolean }>()
 const { t } = useI18n()
-const { hasPermission } = usePermissions()
+const { canCreate: canCreateLibrary } = useLibraryCapabilities()
 const { user } = useAuth()
 const { libraries, loading: librariesLoading, loaded: librariesLoaded, error: librariesError, fetchLibraries } = useLibraries()
 const { scrollers, pruneDeletedSmartScopeScrollers } = useDashboardConfig()
@@ -142,7 +142,7 @@ onUnmounted(() => {
             {{ t('common.retry') }}
           </button>
         </div>
-        <DashboardWelcome v-else-if="libraryState === 'empty'" :can-create="hasPermission('manage_libraries')" />
+        <DashboardWelcome v-else-if="libraryState === 'empty'" :can-create="canCreateLibrary" />
         <DashboardBoard
           v-else
           :skip-arrival="props.returningFromPdf"

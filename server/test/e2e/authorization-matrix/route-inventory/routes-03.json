@@ -187,12 +187,17 @@
     "methodName": "uploadCover",
     "httpMethod": "POST",
     "path": "/books/:id/cover",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/cover/cover.controller.ts",
@@ -200,12 +205,17 @@
     "methodName": "uploadCoverFromUrl",
     "httpMethod": "POST",
     "path": "/books/:id/cover/from-url",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/cover/cover.controller.ts",
@@ -213,12 +223,17 @@
     "methodName": "deleteCover",
     "httpMethod": "DELETE",
     "path": "/books/:id/cover",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/dashboard/dashboard.controller.ts",
