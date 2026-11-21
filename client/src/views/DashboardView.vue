@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLibraryCapabilities } from '@/features/library/composables/useLibraryCapabilities'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useDiscoveryAccess } from '@/features/discover/composables/useDiscovery'
 import { usePublicDemo } from '@/composables/usePublicDemo'
@@ -9,7 +10,6 @@ import { SCROLLER_TYPE } from '@bookorbit/types'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { useCollections } from '@/features/collection/composables/useCollections'
 import { getDashboardGreetingLabel } from '@/features/dashboard/lib/greeting'
-import { usePermissions } from '@/features/auth/composables/usePermissions'
 import { useLibraries } from '@/features/library/composables/useLibraries'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import DashboardBoard from '@/features/dashboard/components/DashboardBoard.vue'
@@ -22,7 +22,7 @@ const props = defineProps<{ returningFromPdf?: boolean }>()
 const { publicDemo } = usePublicDemo()
 const { t } = useI18n()
 const discoveryEnabled = useDiscoveryAccess('dashboard')
-const { hasPermission } = usePermissions()
+const { canCreate: canCreateLibrary } = useLibraryCapabilities()
 const { user } = useAuth()
 const { libraries, loading: librariesLoading, loaded: librariesLoaded, error: librariesError, fetchLibraries } = useLibraries()
 const { scrollers, reconcileListShelves } = useDashboardConfig()
@@ -158,7 +158,7 @@ onUnmounted(() => {
             {{ t('common.retry') }}
           </button>
         </div>
-        <DashboardWelcome v-else-if="libraryState === 'empty'" :can-create="hasPermission('manage_libraries')" />
+        <DashboardWelcome v-else-if="libraryState === 'empty'" :can-create="canCreateLibrary" />
         <DashboardBoard
           v-else
           :discovery-enabled="discoveryEnabled"

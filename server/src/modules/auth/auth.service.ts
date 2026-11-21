@@ -349,7 +349,7 @@ export class AuthService {
    */
   private effectivePermissions(user: RequestUser): string[] {
     if (isPublicDemoVisitor(this.auth, user)) return [Permission.DemoRestricted];
-    return user.isSuperuser ? ['*'] : user.permissions;
+    return user.isSuperuser ? ['*', ...user.permissions] : user.permissions;
   }
 
   async issueTokensForUser(

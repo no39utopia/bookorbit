@@ -73,10 +73,13 @@ export class UploadSessionService implements OnApplicationBootstrap {
 
   async capabilities(user: RequestUser): Promise<UploadCapabilitiesResponse> {
     const maxMb = await this.appSettings.getMaxUploadSizeMb();
-    const canUploadToLibrary = this.hasPermission(user, Permission.LibraryUpload);
-    const libraryIds = canUploadToLibrary ? await this.libraryService.findEditableLibraryIds(user) : [];
+    const visibleIds = await this.libraryService.findAccessibleLibraryIds(user);
+    const canUpload = await Promise.all(visibleIds.map((id) => this.libraryService.hasLibraryPermission(user, id, Permission.LibraryUpload)));
+    const libraryIds = visibleIds.filter((_, index) => canUpload[index]);
     const [libraryRows, folderRows] = await Promise.all([this.repo.findCapabilityLibraries(libraryIds), this.repo.findCapabilityFolders(libraryIds)]);
 
+    // Read-only libraries drop out of the rows, so a user whose only upload grants are read-only cannot upload.
+    const canUploadToLibrary = libraryIds.length > 0 && libraryRows.length > 0;
     return {
       maxFileSizeBytes: Math.min(HARD_MAX_UPLOAD_BYTES, maxMb * 1_024 * 1_024),
       chunkSizeBytes: UPLOAD_CHUNK_SIZE_BYTES,
@@ -204,7 +207,7 @@ export class UploadSessionService implements OnApplicationBootstrap {
       let row = await this.reconcileSize(await this.owned(id, user));
       if (row.status === 'completed' || row.status === 'processing') return this.toResponse(row);
       this.assertReceiving(row);
-      if (row.targetKind === 'library' || row.targetKind === 'existing_book') this.assertLibraryUploadPermission(user);
+      await this.assertLibraryUploadPermission(user, row);
       if (row.receivedBytes !== row.sizeBytes) {
         throw uploadError.invalidSessionState(`Upload is incomplete: ${row.receivedBytes} of ${row.sizeBytes} bytes received`);
       }
@@ -370,11 +373,10 @@ export class UploadSessionService implements OnApplicationBootstrap {
       else this.validator.validateFormat(filename, []);
       return;
     }
-    this.assertLibraryUploadPermission(user);
     if (target.kind === 'library') {
       const library = await this.repo.findLibrary(target.libraryId);
       if (!library) throw uploadError.invalidTarget('Library not found');
-      await this.libraryService.verifyAccessLevel(user, library.id, 'editor');
+      await this.libraryService.verifyPermission(user, library.id, Permission.LibraryUpload);
       libraryFilePolicy.assertWritable(library.id, library.readOnly);
       if (target.folderId) {
         if (!(await this.repo.folderBelongsToLibrary(target.folderId, target.libraryId))) {
@@ -386,7 +388,7 @@ export class UploadSessionService implements OnApplicationBootstrap {
     }
     const book = await this.repo.findBookTarget(target.bookId);
     if (!book) throw uploadError.invalidTarget('Book not found');
-    await this.libraryService.verifyAccessLevel(user, book.libraryId, 'editor');
+    await this.libraryService.verifyPermission(user, book.libraryId, Permission.LibraryUpload);
     libraryFilePolicy.assertWritable(book.libraryId, book.readOnly);
     if (book.organizationMode === 'book_per_file') throw uploadError.invalidTarget('This library does not allow multiple files per book');
     await this.assertBookFolderIsADirectory(book.folderPath);
@@ -485,12 +487,23 @@ export class UploadSessionService implements OnApplicationBootstrap {
     return this.moduleRef.get(RequestUploadReceiver, { strict: false });
   }
 
-  private hasPermission(user: RequestUser, permission: Permission): boolean {
-    return user.isSuperuser || user.permissions.includes(permission);
+  /**
+   * An upload right can be withdrawn between the first chunk and completion. Checking it again before
+   * the session moves to processing leaves the session receiving, so it can finish once access returns.
+   * The right is the per-library one: owners upload to their own libraries without a global grant.
+   */
+  private async assertLibraryUploadPermission(
+    user: RequestUser,
+    row: { targetKind: string; targetLibraryId: number | null; targetBookId: number | null },
+  ) {
+    let libraryId = row.targetKind === 'library' ? row.targetLibraryId : null;
+    if (row.targetKind === 'existing_book' && row.targetBookId !== null)
+      libraryId = (await this.repo.findBookTarget(row.targetBookId))?.libraryId ?? null;
+    if (libraryId !== null) await this.libraryService.verifyPermission(user, libraryId, Permission.LibraryUpload);
   }
 
-  private assertLibraryUploadPermission(user: RequestUser): void {
-    if (!this.hasPermission(user, Permission.LibraryUpload)) throw new ForbiddenException('Library upload permission is required');
+  private hasPermission(user: RequestUser, permission: Permission): boolean {
+    return user.isSuperuser || user.permissions.includes(permission);
   }
 
   /**

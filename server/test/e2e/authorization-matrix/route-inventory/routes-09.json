@@ -31,12 +31,17 @@
     "methodName": "getBulkRenamePreview",
     "httpMethod": "GET",
     "path": "/libraries/:id/bulk-rename/preview",
-    "permissions": ["Permission.ManageLibraries"],
-    "libraryAccess": ["'editor'"],
+    "permissions": [],
+    "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.ManageLibraries",
+      "resource": "library",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/library/library.controller.ts",
@@ -44,12 +49,17 @@
     "methodName": "getBulkRenameStatus",
     "httpMethod": "GET",
     "path": "/libraries/:id/bulk-rename/status",
-    "permissions": ["Permission.ManageLibraries"],
-    "libraryAccess": ["'editor'"],
+    "permissions": [],
+    "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.ManageLibraries",
+      "resource": "library",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/library/library.controller.ts",
@@ -57,12 +67,17 @@
     "methodName": "executeBulkRename",
     "httpMethod": "POST",
     "path": "/libraries/:id/bulk-rename/execute",
-    "permissions": ["Permission.ManageLibraries"],
-    "libraryAccess": ["'editor'"],
+    "permissions": [],
+    "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.ManageLibraries",
+      "resource": "library",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/user-preferences/user-preferences.controller.ts",
@@ -74,7 +89,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -87,7 +102,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {

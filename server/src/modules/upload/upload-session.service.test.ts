@@ -1,3 +1,4 @@
+import type { RequestUser } from '../../common/types/request-user';
 import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Permission, UploadErrorCode } from '@bookorbit/types';
 import { createHash } from 'crypto';
@@ -103,8 +104,11 @@ describe('UploadSessionService', () => {
       addFileToBook: vi.fn(() => ({ id: 22 })),
     };
     library = {
-      findEditableLibraryIds: vi.fn(() => [1]),
-      verifyAccessLevel: vi.fn(() => undefined),
+      findAccessibleLibraryIds: vi.fn(() => [1]),
+      verifyPermission: vi.fn((actor: RequestUser) => {
+        if (!actor.permissions.includes(Permission.LibraryUpload)) throw new ForbiddenException();
+      }),
+      hasLibraryPermission: vi.fn((actor: RequestUser) => actor.permissions.includes(Permission.LibraryUpload)),
     };
     bookDockIngest = { ingestUpload: vi.fn(() => 31) };
     receiver = {

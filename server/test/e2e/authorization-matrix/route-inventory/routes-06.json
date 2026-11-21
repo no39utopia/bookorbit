@@ -443,7 +443,7 @@
     "methodName": "finalize",
     "httpMethod": "POST",
     "path": "/book-dock/finalize",
-    "permissions": ["Permission.BookDockAccess", "Permission.LibraryUpload"],
+    "permissions": ["Permission.BookDockAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -807,12 +807,17 @@
     "methodName": "uploadBook",
     "httpMethod": "POST",
     "path": "/libraries/:id/upload",
-    "permissions": ["Permission.LibraryUpload"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryUpload",
+      "resource": "library",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/user/user.controller.ts",

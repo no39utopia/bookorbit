@@ -8,15 +8,7 @@ import {
   NotFoundException,
   type OnModuleInit,
 } from '@nestjs/common';
-import {
-  BOOK_GENERATION_KINDS,
-  BULK_RUN_KINDS,
-  Permission,
-  type JobActionKind,
-  type JobCounts,
-  type JobStatus,
-  type JobSubject,
-} from '@bookorbit/types';
+import { BOOK_GENERATION_KINDS, Permission, type JobActionKind, type JobCounts, type JobStatus, type JobSubject } from '@bookorbit/types';
 
 import type { RequestUser } from '../../common/types/request-user';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
@@ -24,7 +16,6 @@ import type { BulkRunRow } from '../../db/schema';
 import type { JobAccess, JobSource, JobViewer, SourceActionResult, SourceCountQuery, SourceListQuery, SourceRow } from '../jobs/job-source';
 import { JobSourceRegistry } from '../jobs/job-source.registry';
 import { BulkRunHandlerRegistry } from './bulk-run-handler.registry';
-import { bulkRunPermission } from './bulk-run-handler';
 import { BulkRunsRepository, type BulkRunPageRow } from './bulk-runs.repository';
 import { BulkRunsService } from './bulk-runs.service';
 
@@ -108,7 +99,9 @@ export class BulkRunJobSource implements JobSource<BulkRunJobRow>, OnModuleInit 
 
   access(user: RequestUser): JobAccess {
     return {
-      own: user.active && (user.isSuperuser || BULK_RUN_KINDS.some((kind) => user.permissions.includes(bulkRunPermission(kind)))),
+      // Owners can start scoped runs without any account-wide edit permission. Jobs are
+      // filtered by requester, and the worker rechecks authorization before each item.
+      own: user.active && !user.permissions.includes(Permission.DemoRestricted),
       all: user.active && (user.isSuperuser || user.permissions.includes(Permission.ManageAppSettings)),
     };
   }

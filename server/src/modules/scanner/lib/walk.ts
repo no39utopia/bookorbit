@@ -126,16 +126,12 @@ async function collectByDir(
   const unchangedDirs = new Set<string>();
   const dirMtimes = new Map<string, number>();
   const { skippedDirs } = await walkDirectoryTree(walkRoot, {
+    recordMtimes: true,
     excludePath: buildPathExcludeMatcher(libraryRoot, excludePatterns),
     skipDirectories,
     logger,
-    visit: async ({ path: dir, filePaths, subdirectoryPaths }) => {
-      try {
-        const dirStat = await stat(dir);
-        dirMtimes.set(dir, Math.round(dirStat.mtimeMs));
-      } catch {
-        // A readable directory without an mtime cannot be skipped on the next scan.
-      }
+    visit: async ({ path: dir, filePaths, subdirectoryPaths, mtimeMs }) => {
+      if (mtimeMs !== undefined) dirMtimes?.set(dir, Math.round(mtimeMs));
 
       // Leaf-level mtime skip: if this dir has files, check if its mtime is unchanged.
       // Safety rules:

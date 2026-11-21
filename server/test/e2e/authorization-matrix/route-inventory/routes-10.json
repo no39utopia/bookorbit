@@ -61,7 +61,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -161,12 +161,17 @@
     "methodName": "downloadAudiolessEpub",
     "httpMethod": "GET",
     "path": "/books/files/:fileId/audioless-epub/download",
-    "permissions": ["Permission.LibraryDownload"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryDownload",
+      "resource": "file",
+      "param": "fileId"
+    }
   },
   {
     "file": "server/src/modules/reader/epub/epub.controller.ts",
@@ -321,7 +326,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -334,7 +339,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -347,7 +352,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -360,7 +365,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -373,7 +378,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -386,7 +391,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -399,7 +404,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -412,7 +417,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -425,7 +430,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -607,7 +612,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": ["JwtAuthGuard"],
+    "useGuards": ["JwtAuthGuard", "AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -620,7 +625,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": ["JwtAuthGuard"],
+    "useGuards": ["JwtAuthGuard", "AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -659,7 +664,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -724,7 +729,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -737,7 +742,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -763,7 +768,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -772,11 +777,11 @@
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/watch-downloads",
-    "permissions": ["Permission.LibraryDownload"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -785,11 +790,11 @@
     "methodName": "createMediaOverlay",
     "httpMethod": "POST",
     "path": "/watch-downloads/media-overlay",
-    "permissions": ["Permission.LibraryDownload"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -867,7 +872,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -880,7 +885,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -893,7 +898,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -906,7 +911,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -919,7 +924,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -932,7 +937,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -945,7 +950,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -958,7 +963,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -971,7 +976,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -984,7 +989,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -997,7 +1002,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -1023,7 +1028,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -1049,7 +1054,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1062,7 +1067,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1075,7 +1080,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1088,7 +1093,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1162,7 +1167,7 @@
     "methodName": "capability",
     "httpMethod": "GET",
     "path": "/books/:bookId/read-aloud",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1175,7 +1180,7 @@
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/books/:bookId/read-aloud-jobs",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1188,7 +1193,7 @@
     "methodName": "get",
     "httpMethod": "GET",
     "path": "/read-aloud-jobs/:jobId",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1201,7 +1206,7 @@
     "methodName": "cancel",
     "httpMethod": "DELETE",
     "path": "/read-aloud-jobs/:jobId",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1214,7 +1219,7 @@
     "methodName": "publish",
     "httpMethod": "POST",
     "path": "/read-aloud-jobs/:jobId/publish",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1227,7 +1232,7 @@
     "methodName": "retry",
     "httpMethod": "POST",
     "path": "/read-aloud-jobs/:jobId/retry",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1240,7 +1245,7 @@
     "methodName": "resync",
     "httpMethod": "POST",
     "path": "/read-aloud-jobs/:jobId/resync",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1253,7 +1258,7 @@
     "methodName": "dismiss",
     "httpMethod": "POST",
     "path": "/read-aloud-jobs/:jobId/dismiss",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1266,7 +1271,7 @@
     "methodName": "pause",
     "httpMethod": "POST",
     "path": "/read-aloud-jobs/:jobId/pause",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1279,7 +1284,7 @@
     "methodName": "resume",
     "httpMethod": "POST",
     "path": "/read-aloud-jobs/:jobId/resume",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1292,7 +1297,7 @@
     "methodName": "report",
     "httpMethod": "GET",
     "path": "/read-aloud-jobs/:jobId/report",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1305,7 +1310,7 @@
     "methodName": "events",
     "httpMethod": "GET",
     "path": "/read-aloud-jobs/:jobId/events",
-    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1361,7 +1366,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1374,7 +1379,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1387,7 +1392,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1400,7 +1405,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1413,7 +1418,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1426,7 +1431,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1452,7 +1457,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1465,7 +1470,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -1478,7 +1483,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1491,7 +1496,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1504,7 +1509,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1517,7 +1522,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1530,7 +1535,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "interactive"
   },
   {
@@ -1543,7 +1548,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "interactive"
   },
   {
@@ -1712,7 +1717,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "interactive"
   },
   {
@@ -1725,7 +1730,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "interactive"
   },
   {
@@ -1738,7 +1743,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "interactive"
   },
   {
@@ -1775,19 +1780,8 @@
     "methodName": "list",
     "httpMethod": "GET",
     "path": "/jobs",
-    "permissions": [
-      "Permission.ManageAppSettings",
-      "Permission.LibraryGenerateStoryGuide",
-      "Permission.LibraryGenerateReadAloud",
-      "Permission.LibraryMergeBooks",
-      "Permission.LibraryEditMetadata",
-      "Permission.LibraryDeleteBooks",
-      "Permission.BookRequestSelfFulfill",
-      "Permission.ManageBookRequests",
-      "Permission.ManageLibraries",
-      "Permission.ManageMetadataConfig"
-    ],
-    "permissionMode": "any",
+    "permissions": [],
+    "permissionMode": null,
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1800,19 +1794,8 @@
     "methodName": "summary",
     "httpMethod": "GET",
     "path": "/jobs/summary",
-    "permissions": [
-      "Permission.ManageAppSettings",
-      "Permission.LibraryGenerateStoryGuide",
-      "Permission.LibraryGenerateReadAloud",
-      "Permission.LibraryMergeBooks",
-      "Permission.LibraryEditMetadata",
-      "Permission.LibraryDeleteBooks",
-      "Permission.BookRequestSelfFulfill",
-      "Permission.ManageBookRequests",
-      "Permission.ManageLibraries",
-      "Permission.ManageMetadataConfig"
-    ],
-    "permissionMode": "any",
+    "permissions": [],
+    "permissionMode": null,
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1825,19 +1808,8 @@
     "methodName": "act",
     "httpMethod": "POST",
     "path": "/jobs/actions",
-    "permissions": [
-      "Permission.ManageAppSettings",
-      "Permission.LibraryGenerateStoryGuide",
-      "Permission.LibraryGenerateReadAloud",
-      "Permission.LibraryMergeBooks",
-      "Permission.LibraryEditMetadata",
-      "Permission.LibraryDeleteBooks",
-      "Permission.BookRequestSelfFulfill",
-      "Permission.ManageBookRequests",
-      "Permission.ManageLibraries",
-      "Permission.ManageMetadataConfig"
-    ],
-    "permissionMode": "any",
+    "permissions": [],
+    "permissionMode": null,
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,

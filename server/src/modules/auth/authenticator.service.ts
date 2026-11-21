@@ -32,8 +32,8 @@ export class AuthenticatorService {
     @Inject(authConfig.KEY) private readonly auth: Pick<ConfigType<typeof authConfig>, 'publicDemo'>,
   ) {}
 
-  authenticateApiKey(token: string, address: string | null): Promise<RequestUser> {
-    return this.apiKeys.authenticate(token, address);
+  authenticateApiKey(token: string, address: string | null, recordUsage = true): Promise<RequestUser> {
+    return recordUsage ? this.apiKeys.authenticate(token, address) : this.apiKeys.authenticate(token, address, false);
   }
 
   /**
