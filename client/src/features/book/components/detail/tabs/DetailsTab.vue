@@ -1715,7 +1715,7 @@ watch(
           </div>
 
           <div class="flex gap-2">
-            <div v-if="hasPermission('library_download')" class="flex-1">
+            <div v-if="hasLibraryPermission('library_download', book?.libraryId)" class="flex-1">
               <BookDownloadButton :files="book.files" :book-id="book.id" :format-priority="book.formatPriority" />
             </div>
             <button

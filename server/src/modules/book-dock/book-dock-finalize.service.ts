@@ -105,6 +105,7 @@ type Db = NodePgDatabase<typeof schema>;
 type LibraryRow = typeof libraries.$inferSelect;
 type LibraryFolderRow = typeof libraryFolders.$inferSelect;
 type NamingLibrary = {
+  id?: number;
   name?: string | null;
   fileNamingPattern?: string | null;
   organizationMode?: string | null;
@@ -854,7 +855,9 @@ export class BookDockFinalizeService implements OnModuleInit, OnApplicationBoots
       }
 
       const library = await this.findLibraryOrFail(libraryId);
-      await this.libraryService.verifyAccess(requester ?? { id: userId, isSuperuser }, libraryId);
+      if (requester) await this.libraryService.verifyPermission(requester, libraryId, Permission.LibraryUpload);
+      else if (userId !== 0 || !isSuperuser) await this.libraryService.verifyAccess({ id: userId, isSuperuser }, libraryId);
+      // A read-only library takes no files, whatever the requester's grant.
       libraryFilePolicy.assertWritable(library.id, library.readOnly);
       if (requestedJoin && requestedJoin.libraryId !== libraryId) {
         throw joinError('BOOK_DOCK_JOIN_OTHER_LIBRARY', 'The book this file was meant to join is in a different library');
@@ -1566,9 +1569,8 @@ export class BookDockFinalizeService implements OnModuleInit, OnApplicationBoots
     if (row.uploadedBy == null) return null;
     const uploader = await this.users.findByIdWithPermissions(row.uploadedBy);
     if (!uploader?.active) return false;
-    if (!uploader.isSuperuser && !uploader.permissions.includes(Permission.LibraryUpload)) return false;
     try {
-      await this.libraryService.verifyAccess(uploader, libraryId);
+      await this.libraryService.verifyPermission(uploader, libraryId, Permission.LibraryUpload);
       return uploader;
     } catch (error) {
       if (error instanceof ForbiddenException || error instanceof NotFoundException) return false;
@@ -1722,20 +1724,22 @@ export class BookDockFinalizeService implements OnModuleInit, OnApplicationBoots
     if (!ids.length) return [];
 
     const rows = await this.repo.findByIds(ids, userId, canManageAll);
-    const appPatternFile = await this.appSettings.getUploadPattern();
-    const appPatternFolder = await this.appSettings.getUploadPatternBookPerFolder();
     const sanitizeForCrossPlatform = await this.appSettings.isCrossPlatformPathSanitizationEnabled();
     const libraryIds = [...new Set(rows.map((row) => row.targetLibraryId ?? defaultLibraryId).filter((id): id is number => id != null))];
     const libraryMap = libraryIds.length
       ? new Map((await this.db.select().from(libraries).where(inArray(libraries.id, libraryIds))).map((lib) => [lib.id, lib]))
       : new Map<number, typeof libraries.$inferSelect>();
 
+    const patterns = new Map(
+      await Promise.all([...libraryMap.values()].map(async (library) => [library.id, await this.namingPattern(library)] as const)),
+    );
+    const fallbackPattern = await this.appSettings.getUploadPattern();
     return Promise.all(
       rows.map(async (row) => {
         const format = row.format ?? extname(row.fileName).toLowerCase().slice(1);
         const effectiveLibraryId = row.targetLibraryId ?? defaultLibraryId ?? null;
         const lib = effectiveLibraryId !== null ? libraryMap.get(effectiveLibraryId) : undefined;
-        const pattern = lib?.fileNamingPattern ?? (lib?.organizationMode === 'book_per_folder' ? appPatternFolder : appPatternFile);
+        const pattern = lib ? (patterns.get(lib.id) ?? fallbackPattern) : fallbackPattern;
         const newName = await this.resolveRelativeDestination(lib, row, format, pattern, sanitizeForCrossPlatform);
 
         return { fileId: row.id, fileName: row.fileName, newName };
@@ -1743,12 +1747,13 @@ export class BookDockFinalizeService implements OnModuleInit, OnApplicationBoots
     );
   }
 
-  private async namingPattern(library: NamingLibrary): Promise<string | null> {
+  /** The library's own pattern, else the upload pattern its settings resolve to (library override, owner default, instance default). */
+  private async namingPattern(library: NamingLibrary): Promise<string> {
     return (
       library.fileNamingPattern ??
       (library.organizationMode === 'book_per_folder'
-        ? await this.appSettings.getUploadPatternBookPerFolder()
-        : await this.appSettings.getUploadPattern())
+        ? this.appSettings.getUploadPatternBookPerFolder(library.id)
+        : this.appSettings.getUploadPattern(library.id))
     );
   }
 

@@ -1,3 +1,4 @@
+import { LibraryScopeService } from '../../common/library-scope/library-scope.service';
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { DEFAULT_LOCALE, NotificationType, ACHIEVEMENT_CATEGORY_LABELS, type Locale } from '@bookorbit/types';
@@ -42,6 +43,8 @@ interface ProgressSubject {
   isSuperuser: boolean;
   timeZone: string;
   cutoff: AchievementCutoff | null;
+  /** Libraries the user may read; scopes library-wide progress such as library_builder. */
+  libraryIds: number[];
 }
 
 interface BackfillRun {
@@ -62,6 +65,7 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
     private readonly registry: EvaluatorRegistry,
     private readonly notificationService: NotificationService,
     private readonly userService: UserService,
+    private readonly libraryScope: LibraryScopeService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -94,7 +98,8 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
 
     const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
     const cutoff = toAchievementCutoff(reset?.countFrom, timeZone);
-    const progressMap = await this.computeProgress(userId, user.isSuperuser, timeZone, cutoff, allAchievements, earnedMap);
+    const libraryIds = await this.libraryScope.visibleIds(user);
+    const progressMap = await this.computeProgress(userId, user.isSuperuser, timeZone, cutoff, allAchievements, earnedMap, libraryIds);
     const accessibleBookIds = await this.getAccessibleContextBookIds(user, userAchievements);
 
     const categoryOrder: AchievementCategory[] = ['reading', 'library', 'exploration', 'dedication', 'devices'];
@@ -283,7 +288,7 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
 
   private async getAccessibleContextBookIds(user: RequestUser, awards: UserAchievementRow[]): Promise<Set<number>> {
     const ids = awards.map((award) => this.contextBookId(award.contextJson)).filter((id): id is number => id !== null);
-    return this.repo.findAccessibleBookIds(user.id, user.isSuperuser, ids);
+    return this.repo.findAccessibleBookIds(user.id, user.isSuperuser, ids, await this.libraryScope.visibleIds(user));
   }
 
   private toItem(
@@ -441,9 +446,10 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
     cutoff: AchievementCutoff | null,
     allAchievements: AchievementRow[],
     earnedMap: Map<string, UserAchievementRow>,
+    libraryIds: number[],
   ): Promise<Map<string, number>> {
     const progressMap = new Map<string, number>();
-    const subject: ProgressSubject = { userId, isSuperuser, timeZone, cutoff };
+    const subject: ProgressSubject = { userId, isSuperuser, timeZone, cutoff, libraryIds };
 
     const tieredGroups = new Map<string, AchievementRow[]>();
     for (const a of allAchievements) {
@@ -486,7 +492,10 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
     return progressMap;
   }
 
-  private async computeSingleBadgeProgress({ userId, isSuperuser, timeZone, cutoff }: ProgressSubject, key: string): Promise<number | null> {
+  private async computeSingleBadgeProgress(
+    { userId, isSuperuser, timeZone, cutoff, libraryIds }: ProgressSubject,
+    key: string,
+  ): Promise<number | null> {
     switch (key) {
       case 'marathoner':
         return this.repo.getMaxSessionMinutes(userId, cutoff);
@@ -500,7 +509,7 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
       case 'author_deep_dive':
         return this.repo.maxBooksPerAuthor(userId, cutoff);
       case 'multi_format':
-        return this.repo.countDistinctFormats(userId, isSuperuser);
+        return this.repo.countDistinctFormats(userId, isSuperuser, libraryIds);
       case 'century_span':
         return this.repo.countDistinctCenturiesRead(userId, cutoff);
       case 'decade_sampler':
@@ -549,7 +558,10 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private async getProgressForGroup({ userId, isSuperuser, timeZone, cutoff }: ProgressSubject, groupKey: string): Promise<number | null> {
+  private async getProgressForGroup(
+    { userId, isSuperuser, timeZone, cutoff, libraryIds }: ProgressSubject,
+    groupKey: string,
+  ): Promise<number | null> {
     switch (groupKey) {
       case 'books_finished':
         return this.repo.countFinishedBooks(userId, cutoff);
@@ -558,7 +570,7 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
       case 'hours_read':
         return this.repo.sumReadingHours(userId, cutoff);
       case 'library_builder':
-        return this.repo.countAccessibleBooks(userId, isSuperuser);
+        return this.repo.countAccessibleBooks(userId, isSuperuser, libraryIds);
       case 'annotator':
         return this.repo.countAnnotations(userId, cutoff);
       case 'genre_explorer':

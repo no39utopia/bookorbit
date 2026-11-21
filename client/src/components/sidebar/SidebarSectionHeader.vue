@@ -27,6 +27,7 @@ const props = withDefaults(
     cap?: SidebarCap
     canChangeCap?: boolean
     canReorder?: boolean
+    reorderLabel?: string
     isReordering?: boolean
     /** Rail popovers show the body unconditionally, so the toggle becomes a plain label. */
     collapsible?: boolean
@@ -123,7 +124,8 @@ const showCount = computed(() => !props.isOpen && typeof props.count === 'number
       </DropdownMenuContent>
     </DropdownMenu>
     <button
-      v-else-if="canAdd"
+      v-else
+      v-show="canAdd"
       type="button"
       :class="[addButtonClass, iconRadiusClass]"
       :aria-label="addLabel ?? t('components.sidebar.sectionHeader.add')"
@@ -155,7 +157,7 @@ const showCount = computed(() => !props.isOpen && typeof props.count === 'number
         <DropdownMenuItem v-if="canReorder" @click="handleToggleReorder">
           <Check v-if="isReordering" :size="13" class="text-primary" />
           <GripVertical v-else :size="13" />
-          {{ isReordering ? t('components.sidebar.sectionHeader.doneReordering') : t('components.sidebar.sectionHeader.reorder') }}
+          {{ isReordering ? t('components.sidebar.sectionHeader.doneReordering') : (reorderLabel ?? t('components.sidebar.sectionHeader.reorder')) }}
         </DropdownMenuItem>
         <DropdownMenuSeparator v-if="canCustomize && hasSectionItems" />
         <DropdownMenuItem v-if="canCustomize" @click="handleCustomize">

@@ -791,13 +791,13 @@ const secondaryLabelLocation = computed(() => (props.selectionMode ? null : reso
                   </DropdownMenuSub>
 
                   <DropdownMenuItem
-                    v-if="hasPermission('library_download') && downloadableFiles.length === 1 && primaryDownloadFile"
+                    v-if="hasLibraryPermission('library_download', book?.libraryId) && downloadableFiles.length === 1 && primaryDownloadFile"
                     @click="handleDownloadPrimary"
                   >
                     <Download class="size-4 mr-2" />
                     {{ t('book.actions.download') }}
                   </DropdownMenuItem>
-                  <DropdownMenuSub v-else-if="hasPermission('library_download') && downloadableFiles.length > 1">
+                  <DropdownMenuSub v-else-if="hasLibraryPermission('library_download', book?.libraryId) && downloadableFiles.length > 1">
                     <DropdownMenuSubTrigger>
                       <Download class="size-4 mr-2" />
                       {{ t('book.actions.download') }}
@@ -952,13 +952,13 @@ const secondaryLabelLocation = computed(() => (props.selectionMode ? null : reso
             </DropdownMenuSub>
 
             <DropdownMenuItem
-              v-if="hasPermission('library_download') && downloadableFiles.length === 1 && primaryDownloadFile"
+              v-if="hasLibraryPermission('library_download', book?.libraryId) && downloadableFiles.length === 1 && primaryDownloadFile"
               @click="handleDownloadPrimary"
             >
               <Download class="size-4 mr-2" />
               {{ t('book.actions.download') }}
             </DropdownMenuItem>
-            <DropdownMenuSub v-else-if="hasPermission('library_download') && downloadableFiles.length > 1">
+            <DropdownMenuSub v-else-if="hasLibraryPermission('library_download', book?.libraryId) && downloadableFiles.length > 1">
               <DropdownMenuSubTrigger>
                 <Download class="size-4 mr-2" />
                 {{ t('book.actions.download') }}

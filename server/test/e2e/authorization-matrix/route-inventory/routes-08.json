@@ -5,7 +5,9 @@
     "methodName": "list",
     "httpMethod": "GET",
     "path": "/account-activity",
-    "permissions": ["Permission.ViewUserActivity"],
+    "permissions": [
+      "Permission.ViewUserActivity"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -18,7 +20,9 @@
     "methodName": "getSummary",
     "httpMethod": "GET",
     "path": "/account-activity/summary",
-    "permissions": ["Permission.ViewUserActivity"],
+    "permissions": [
+      "Permission.ViewUserActivity"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -31,7 +35,9 @@
     "methodName": "getDetail",
     "httpMethod": "GET",
     "path": "/account-activity/:userId",
-    "permissions": ["Permission.ViewUserActivity"],
+    "permissions": [
+      "Permission.ViewUserActivity"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -96,7 +102,9 @@
     "methodName": "createViewSession",
     "httpMethod": "POST",
     "path": "/shared-reading-insights/:userId/view-sessions",
-    "permissions": ["Permission.ViewUserActivity"],
+    "permissions": [
+      "Permission.ViewUserActivity"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -109,7 +117,9 @@
     "methodName": "getSummary",
     "httpMethod": "GET",
     "path": "/shared-reading-insights/:userId/summary",
-    "permissions": ["Permission.ViewUserActivity"],
+    "permissions": [
+      "Permission.ViewUserActivity"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -122,7 +132,9 @@
     "methodName": "getDetailed",
     "httpMethod": "GET",
     "path": "/shared-reading-insights/:userId/detailed",
-    "permissions": ["Permission.ViewUserActivity"],
+    "permissions": [
+      "Permission.ViewUserActivity"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -135,7 +147,9 @@
     "methodName": "update",
     "httpMethod": "PATCH",
     "path": "/custom-icons/:slug",
-    "permissions": ["Permission.ManageIcons"],
+    "permissions": [
+      "Permission.ManageIcons"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -148,7 +162,9 @@
     "methodName": "getSettings",
     "httpMethod": "GET",
     "path": "/hardcover/settings",
-    "permissions": ["Permission.HardcoverSync"],
+    "permissions": [
+      "Permission.HardcoverSync"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -161,7 +177,9 @@
     "methodName": "getSettings",
     "httpMethod": "GET",
     "path": "/readwise/settings",
-    "permissions": ["Permission.ReadwiseSync"],
+    "permissions": [
+      "Permission.ReadwiseSync"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -174,7 +192,9 @@
     "methodName": "getSettings",
     "httpMethod": "GET",
     "path": "/storygraph/settings",
-    "permissions": ["Permission.StorygraphSync"],
+    "permissions": [
+      "Permission.StorygraphSync"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -187,7 +207,7 @@
     "methodName": "preview",
     "httpMethod": "POST",
     "path": "/books/move/preview",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -200,7 +220,7 @@
     "methodName": "move",
     "httpMethod": "POST",
     "path": "/books/move",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -213,7 +233,7 @@
     "methodName": "preview",
     "httpMethod": "POST",
     "path": "/books/merge/preview",
-    "permissions": ["Permission.LibraryMergeBooks"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -226,7 +246,7 @@
     "methodName": "merge",
     "httpMethod": "POST",
     "path": "/books/merge",
-    "permissions": ["Permission.LibraryMergeBooks"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -239,7 +259,7 @@
     "methodName": "getJob",
     "httpMethod": "GET",
     "path": "/books/merge/jobs/:jobId",
-    "permissions": ["Permission.LibraryMergeBooks"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -252,7 +272,7 @@
     "methodName": "link",
     "httpMethod": "POST",
     "path": "/books/links",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -265,7 +285,7 @@
     "methodName": "setLead",
     "httpMethod": "PATCH",
     "path": "/books/links/:groupId",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -278,7 +298,7 @@
     "methodName": "unlink",
     "httpMethod": "DELETE",
     "path": "/books/:id/link",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -291,7 +311,9 @@
     "methodName": "submit",
     "httpMethod": "POST",
     "path": "/book-requests",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -304,7 +326,9 @@
     "methodName": "submitPair",
     "httpMethod": "POST",
     "path": "/book-requests/pairs",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -317,7 +341,9 @@
     "methodName": "listMine",
     "httpMethod": "GET",
     "path": "/book-requests",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -330,7 +356,9 @@
     "methodName": "getSummary",
     "httpMethod": "GET",
     "path": "/book-requests/summary",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -343,7 +371,9 @@
     "methodName": "getViewCounts",
     "httpMethod": "GET",
     "path": "/book-requests/view-counts",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -356,7 +386,9 @@
     "methodName": "getSelection",
     "httpMethod": "GET",
     "path": "/book-requests/selection",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -369,7 +401,10 @@
     "methodName": "getSourceStatus",
     "httpMethod": "GET",
     "path": "/book-requests/source-status",
-    "permissions": ["Permission.BookRequestAccess", "Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.ManageAppSettings"
+    ],
     "permissionMode": "any",
     "libraryAccess": [],
     "isPublic": false,
@@ -383,7 +418,9 @@
     "methodName": "getDefaultDestinations",
     "httpMethod": "GET",
     "path": "/book-requests/default-destinations",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -396,7 +433,9 @@
     "methodName": "checkAvailability",
     "httpMethod": "POST",
     "path": "/book-requests/availability",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -409,7 +448,9 @@
     "methodName": "getOne",
     "httpMethod": "GET",
     "path": "/book-requests/:id",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -422,7 +463,9 @@
     "methodName": "dismissMany",
     "httpMethod": "POST",
     "path": "/book-requests/dismiss",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -435,7 +478,9 @@
     "methodName": "restoreMany",
     "httpMethod": "POST",
     "path": "/book-requests/restore",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -448,7 +493,9 @@
     "methodName": "cancelMany",
     "httpMethod": "POST",
     "path": "/book-requests/cancel",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -461,7 +508,9 @@
     "methodName": "leaveMany",
     "httpMethod": "POST",
     "path": "/book-requests/leave",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -474,7 +523,9 @@
     "methodName": "dismiss",
     "httpMethod": "POST",
     "path": "/book-requests/:id/dismiss",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -487,7 +538,9 @@
     "methodName": "restore",
     "httpMethod": "POST",
     "path": "/book-requests/:id/restore",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -500,7 +553,9 @@
     "methodName": "setLanguage",
     "httpMethod": "POST",
     "path": "/book-requests/:id/language",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -513,7 +568,9 @@
     "methodName": "cancel",
     "httpMethod": "POST",
     "path": "/book-requests/:id/cancel",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -526,7 +583,9 @@
     "methodName": "cancelDownload",
     "httpMethod": "POST",
     "path": "/book-requests/:id/downloads/:downloadId/cancel",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -539,7 +598,9 @@
     "methodName": "unsubscribe",
     "httpMethod": "DELETE",
     "path": "/book-requests/:id/subscription",
-    "permissions": ["Permission.BookRequestAccess"],
+    "permissions": [
+      "Permission.BookRequestAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -552,7 +613,9 @@
     "methodName": "listAll",
     "httpMethod": "GET",
     "path": "/admin/book-requests",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -565,7 +628,9 @@
     "methodName": "getViewCounts",
     "httpMethod": "GET",
     "path": "/admin/book-requests/view-counts",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -578,7 +643,9 @@
     "methodName": "getSelection",
     "httpMethod": "GET",
     "path": "/admin/book-requests/selection",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -591,7 +658,9 @@
     "methodName": "listRequesters",
     "httpMethod": "GET",
     "path": "/admin/book-requests/requesters",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -604,7 +673,9 @@
     "methodName": "listDownloadClients",
     "httpMethod": "GET",
     "path": "/admin/book-requests/download-clients",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -617,7 +688,9 @@
     "methodName": "listReleases",
     "httpMethod": "GET",
     "path": "/admin/book-requests/:id/releases",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -630,7 +703,9 @@
     "methodName": "searchReleases",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/releases/search",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -643,7 +718,9 @@
     "methodName": "inspectRelease",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/releases/inspect",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -669,7 +746,9 @@
     "methodName": "approveMany",
     "httpMethod": "POST",
     "path": "/admin/book-requests/approve",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -682,7 +761,9 @@
     "methodName": "approve",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/approve",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -695,7 +776,9 @@
     "methodName": "reject",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/reject",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -708,7 +791,9 @@
     "methodName": "rejectMany",
     "httpMethod": "POST",
     "path": "/admin/book-requests/reject",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -721,7 +806,9 @@
     "methodName": "removeMany",
     "httpMethod": "POST",
     "path": "/admin/book-requests/delete",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -734,7 +821,9 @@
     "methodName": "remove",
     "httpMethod": "DELETE",
     "path": "/admin/book-requests/:id",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -747,7 +836,9 @@
     "methodName": "fulfill",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/fulfill",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -760,7 +851,9 @@
     "methodName": "getReview",
     "httpMethod": "GET",
     "path": "/admin/book-requests/:id/review",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -773,7 +866,9 @@
     "methodName": "getReviewCover",
     "httpMethod": "GET",
     "path": "/admin/book-requests/:id/review/cover",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -786,7 +881,9 @@
     "methodName": "forceFile",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/force-file",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -799,7 +896,9 @@
     "methodName": "discardImport",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/discard-import",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -812,7 +911,9 @@
     "methodName": "grab",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/grab",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -864,7 +965,9 @@
     "methodName": "attempts",
     "httpMethod": "GET",
     "path": "/admin/book-requests/:id/attempts",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -877,7 +980,9 @@
     "methodName": "seedStatus",
     "httpMethod": "GET",
     "path": "/admin/book-requests/:id/seed",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -890,7 +995,9 @@
     "methodName": "selectReleaseUnit",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/downloads/:downloadId/select-unit",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -903,7 +1010,9 @@
     "methodName": "removeDownload",
     "httpMethod": "POST",
     "path": "/admin/book-requests/:id/downloads/:downloadId/remove",
-    "permissions": ["Permission.ManageBookRequests"],
+    "permissions": [
+      "Permission.ManageBookRequests"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -916,7 +1025,9 @@
     "methodName": "get",
     "httpMethod": "GET",
     "path": "/admin/book-request-automation",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -929,7 +1040,9 @@
     "methodName": "update",
     "httpMethod": "PUT",
     "path": "/admin/book-request-automation",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -942,7 +1055,9 @@
     "methodName": "findAll",
     "httpMethod": "GET",
     "path": "/admin/download-clients",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -955,7 +1070,9 @@
     "methodName": "findOne",
     "httpMethod": "GET",
     "path": "/admin/download-clients/:id",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -968,7 +1085,9 @@
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/admin/download-clients",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -981,7 +1100,9 @@
     "methodName": "update",
     "httpMethod": "PUT",
     "path": "/admin/download-clients/:id",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -994,7 +1115,9 @@
     "methodName": "remove",
     "httpMethod": "DELETE",
     "path": "/admin/download-clients/:id",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1007,7 +1130,9 @@
     "methodName": "validate",
     "httpMethod": "POST",
     "path": "/admin/download-clients/validate",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1020,7 +1145,9 @@
     "methodName": "test",
     "httpMethod": "POST",
     "path": "/admin/download-clients/:id/test",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1033,7 +1160,9 @@
     "methodName": "testPathMapping",
     "httpMethod": "POST",
     "path": "/admin/download-clients/:id/test-path-mapping",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1046,7 +1175,9 @@
     "methodName": "findAll",
     "httpMethod": "GET",
     "path": "/admin/request-indexers",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1059,7 +1190,9 @@
     "methodName": "listAdapters",
     "httpMethod": "GET",
     "path": "/admin/request-indexers/adapters",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1072,7 +1205,9 @@
     "methodName": "findOne",
     "httpMethod": "GET",
     "path": "/admin/request-indexers/:id",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1085,7 +1220,9 @@
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/admin/request-indexers",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1098,7 +1235,9 @@
     "methodName": "update",
     "httpMethod": "PUT",
     "path": "/admin/request-indexers/:id",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1111,7 +1250,9 @@
     "methodName": "remove",
     "httpMethod": "DELETE",
     "path": "/admin/request-indexers/:id",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1124,7 +1265,9 @@
     "methodName": "test",
     "httpMethod": "POST",
     "path": "/admin/request-indexers/:id/test",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1150,7 +1293,9 @@
     "methodName": "listPluginUpdates",
     "httpMethod": "GET",
     "path": "/admin/request-indexers/plugins/updates",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1163,7 +1308,9 @@
     "methodName": "checkPluginUpdates",
     "httpMethod": "POST",
     "path": "/admin/request-indexers/plugins/updates/check",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1189,7 +1336,9 @@
     "methodName": "inspectPluginUpdate",
     "httpMethod": "POST",
     "path": "/admin/request-indexers/plugins/:type/update/inspect",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1202,7 +1351,9 @@
     "methodName": "installPluginUpdate",
     "httpMethod": "POST",
     "path": "/admin/request-indexers/plugins/:type/update",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1228,7 +1379,9 @@
     "methodName": "setPluginAutomaticUpdate",
     "httpMethod": "PUT",
     "path": "/admin/request-indexers/plugins/:type/auto-update",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1241,7 +1394,9 @@
     "methodName": "findAll",
     "httpMethod": "GET",
     "path": "/admin/request-indexer-managers",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1254,7 +1409,9 @@
     "methodName": "findOne",
     "httpMethod": "GET",
     "path": "/admin/request-indexer-managers/:id",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1267,7 +1424,9 @@
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/admin/request-indexer-managers",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1280,7 +1439,9 @@
     "methodName": "update",
     "httpMethod": "PUT",
     "path": "/admin/request-indexer-managers/:id",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1293,7 +1454,9 @@
     "methodName": "remove",
     "httpMethod": "DELETE",
     "path": "/admin/request-indexer-managers/:id",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1306,7 +1469,9 @@
     "methodName": "test",
     "httpMethod": "POST",
     "path": "/admin/request-indexer-managers/:id/test",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1319,7 +1484,9 @@
     "methodName": "sync",
     "httpMethod": "POST",
     "path": "/admin/request-indexer-managers/:id/sync",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1332,7 +1499,9 @@
     "methodName": "updateSource",
     "httpMethod": "PUT",
     "path": "/admin/request-indexer-managers/:id/sources/:sourceId",
-    "permissions": ["Permission.ManageAppSettings"],
+    "permissions": [
+      "Permission.ManageAppSettings"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1345,7 +1514,10 @@
     "methodName": "listDownloadClients",
     "httpMethod": "GET",
     "path": "/book-request-fulfilment/download-clients",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1358,7 +1530,10 @@
     "methodName": "listReleases",
     "httpMethod": "GET",
     "path": "/book-request-fulfilment/:id/releases",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1371,7 +1546,10 @@
     "methodName": "searchReleases",
     "httpMethod": "POST",
     "path": "/book-request-fulfilment/:id/releases/search",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1384,7 +1562,10 @@
     "methodName": "inspectRelease",
     "httpMethod": "POST",
     "path": "/book-request-fulfilment/:id/releases/inspect",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1410,7 +1591,10 @@
     "methodName": "grab",
     "httpMethod": "POST",
     "path": "/book-request-fulfilment/:id/grab",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1462,7 +1646,10 @@
     "methodName": "attempts",
     "httpMethod": "GET",
     "path": "/book-request-fulfilment/:id/attempts",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1475,7 +1662,10 @@
     "methodName": "seedStatus",
     "httpMethod": "GET",
     "path": "/book-request-fulfilment/:id/seed",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1488,7 +1678,10 @@
     "methodName": "getReview",
     "httpMethod": "GET",
     "path": "/book-request-fulfilment/:id/review",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1501,7 +1694,10 @@
     "methodName": "getReviewCover",
     "httpMethod": "GET",
     "path": "/book-request-fulfilment/:id/review/cover",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1514,7 +1710,10 @@
     "methodName": "forceFile",
     "httpMethod": "POST",
     "path": "/book-request-fulfilment/:id/force-file",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1527,7 +1726,10 @@
     "methodName": "discardImport",
     "httpMethod": "POST",
     "path": "/book-request-fulfilment/:id/discard-import",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1540,7 +1742,10 @@
     "methodName": "selectReleaseUnit",
     "httpMethod": "POST",
     "path": "/book-request-fulfilment/:id/downloads/:downloadId/select-unit",
-    "permissions": ["Permission.BookRequestAccess", "Permission.BookRequestSelfFulfill"],
+    "permissions": [
+      "Permission.BookRequestAccess",
+      "Permission.BookRequestSelfFulfill"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1553,7 +1758,9 @@
     "methodName": "getSummary",
     "httpMethod": "GET",
     "path": "/maintenance/missing-resources",
-    "permissions": ["Permission.LibraryDeleteBooks"],
+    "permissions": [
+      "Permission.LibraryDeleteBooks"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1566,7 +1773,9 @@
     "methodName": "getSweep",
     "httpMethod": "GET",
     "path": "/maintenance/missing-resources/sweep",
-    "permissions": ["Permission.LibraryDeleteBooks"],
+    "permissions": [
+      "Permission.LibraryDeleteBooks"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1579,7 +1788,9 @@
     "methodName": "startSweep",
     "httpMethod": "POST",
     "path": "/maintenance/missing-resources/sweep",
-    "permissions": ["Permission.LibraryDeleteBooks"],
+    "permissions": [
+      "Permission.LibraryDeleteBooks"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1592,7 +1803,9 @@
     "methodName": "listMissingBooks",
     "httpMethod": "GET",
     "path": "/maintenance/missing-resources/books",
-    "permissions": ["Permission.LibraryDeleteBooks"],
+    "permissions": [
+      "Permission.LibraryDeleteBooks"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1605,7 +1818,9 @@
     "methodName": "listBrokenCovers",
     "httpMethod": "GET",
     "path": "/maintenance/missing-resources/broken-covers",
-    "permissions": ["Permission.LibraryDeleteBooks"],
+    "permissions": [
+      "Permission.LibraryDeleteBooks"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1618,7 +1833,9 @@
     "methodName": "listOrphanedCoverDirs",
     "httpMethod": "GET",
     "path": "/maintenance/missing-resources/orphaned-covers",
-    "permissions": ["Permission.LibraryDeleteBooks"],
+    "permissions": [
+      "Permission.LibraryDeleteBooks"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1631,7 +1848,9 @@
     "methodName": "cleanMissingBooks",
     "httpMethod": "POST",
     "path": "/maintenance/missing-resources/books/clean",
-    "permissions": ["Permission.LibraryDeleteBooks"],
+    "permissions": [
+      "Permission.LibraryDeleteBooks"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1644,7 +1863,10 @@
     "methodName": "cleanBrokenCovers",
     "httpMethod": "POST",
     "path": "/maintenance/missing-resources/broken-covers/clean",
-    "permissions": ["Permission.LibraryDeleteBooks", "Permission.LibraryEditMetadata"],
+    "permissions": [
+      "Permission.LibraryDeleteBooks",
+      "Permission.LibraryEditMetadata"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1657,7 +1879,10 @@
     "methodName": "cleanOrphanedCoverDirs",
     "httpMethod": "POST",
     "path": "/maintenance/missing-resources/orphaned-covers/clean",
-    "permissions": ["Permission.LibraryDeleteBooks", "Permission.ManageLibraries"],
+    "permissions": [
+      "Permission.LibraryDeleteBooks",
+      "Permission.ManageLibraries"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1683,7 +1908,9 @@
     "methodName": "refetchMetadata",
     "httpMethod": "POST",
     "path": "/book-dock/files/:id/refetch-metadata",
-    "permissions": ["Permission.BookDockAccess"],
+    "permissions": [
+      "Permission.BookDockAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1696,7 +1923,9 @@
     "methodName": "keepBoth",
     "httpMethod": "POST",
     "path": "/book-dock/files/:id/keep-both",
-    "permissions": ["Permission.BookDockAccess"],
+    "permissions": [
+      "Permission.BookDockAccess"
+    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
