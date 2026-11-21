@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onScopeDispose, ref, shallowRef, watch } from 'vue'
+import { useLibraryCapabilities } from '@/features/library/composables/useLibraryCapabilities'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { Library } from '@bookorbit/types'
@@ -140,10 +141,12 @@ function handleNavigate() {
   if (isMobile.value) setOpenMobile(false)
 }
 
+const { canCreate: canCreateLibrary } = useLibraryCapabilities()
 const openCreateDialog = ref<SidebarListKind | null>(null)
 const importSmartScopeTrigger = shallowRef<HTMLButtonElement | null>(null)
 
 function handleAdd(section: SidebarSection) {
+  if (section.kind === 'library' && !canCreateLibrary.value) return
   openCreateDialog.value = section.kind
 }
 

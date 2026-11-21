@@ -2,6 +2,7 @@ import { toast } from 'vue-sonner'
 import { getCurrentInstance, onUnmounted } from 'vue'
 import type {
   BookLinksChangedEvent,
+  LibraryChangedEvent,
   BookMergedEvent,
   BookMergeJobEvent,
   BookMissingEvent,
@@ -20,6 +21,7 @@ type BookMergeJobCallback = (event: BookMergeJobEvent) => void
 type BookLinksChangedCallback = (event: BookLinksChangedEvent) => void
 type BooksChangedCallback = () => void
 
+const libraryChangedCallbacks = new Set<(event: LibraryChangedEvent) => void>()
 const missingCallbacks = new Set<BookIdsCallback>()
 const restoredCallbacks = new Set<BookIdsCallback>()
 const movedCallbacks = new Set<BookIdsCallback>()
@@ -102,6 +104,12 @@ function ensureInitialized() {
 
   socket.on('book:progress-changed', (event: BookProgressChangedEvent) => {
     for (const cb of progressChangedCallbacks) cb(event)
+  })
+
+  // Access to a library changed, so the books this reader can see (and every count of them) did too.
+  socket.on('library:changed', (event: LibraryChangedEvent) => {
+    for (const cb of libraryChangedCallbacks) cb(event)
+    announceBooksChanged()
   })
 
   socket.on('book:merged', (event: BookMergedEvent) => {
@@ -190,7 +198,13 @@ export function useBookEvents() {
     return registerCallback(booksChangedCallbacks, cb)
   }
 
+  /** The reader's libraries changed, e.g. access was granted or revoked. Only visible library ids are named. */
+  function onLibraryChanged(cb: (event: LibraryChangedEvent) => void): () => void {
+    return registerCallback(libraryChangedCallbacks, cb)
+  }
+
   return {
+    onLibraryChanged,
     onBookMissing,
     onBookRestored,
     onBookMoved,

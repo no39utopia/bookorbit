@@ -8,7 +8,11 @@ const permissions = ref<string[]>([Permission.LibraryEditMetadata])
 const isSuperuser = ref(false)
 vi.mock('@/features/library/composables/useLibraries', () => ({ useLibraries: () => ({ libraries }) }))
 vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: (permission: string) => isSuperuser.value || permissions.value.includes(permission), isSuperuser }),
+  usePermissions: () => ({
+    hasExplicitPermission: (permission: string) => permissions.value.includes(permission),
+    isDemoRestrictedAccount: ref(false),
+    isSuperuser,
+  }),
 }))
 const { useBookSelectionPermissions } = await import('../useBookSelectionPermissions')
 
@@ -220,9 +224,11 @@ describe('link availability for bulk selections', () => {
     permissions.value = [Permission.LibraryMergeBooks, Permission.LibraryEditMetadata]
   })
 
-  it('hides Link without the metadata permission editions need, whatever the merge permission', () => {
+  it('derives Link for owners without the metadata permission, whatever the merge permission', () => {
     permissions.value = [Permission.LibraryMergeBooks]
-    expect(linkContext([1, 2]).linkSelection.value).toBeNull()
+    expect(linkContext([1, 2]).linkSelection.value).toEqual({ disabledReason: 'notEditable' })
+    expect(linkContext([1, 100]).linkSelection.value).toBeNull()
+    expect(linkContext([2]).linkSelection.value).toEqual({ disabledReason: 'tooFew' })
   })
 
   it('offers Link with the metadata permission alone', () => {
@@ -260,8 +266,8 @@ describe('link availability for bulk selections', () => {
     expect(ctx.linkSelection.value).toBeNull()
   })
 
-  it('lets a superuser link any selection', () => {
+  it('still denies linking a viewer selection for a superuser', () => {
     isSuperuser.value = true
-    expect(linkContext([1, 3]).linkSelection.value).toEqual({ disabledReason: null })
+    expect(linkContext([1, 3]).linkSelection.value).toEqual({ disabledReason: 'notEditable' })
   })
 })

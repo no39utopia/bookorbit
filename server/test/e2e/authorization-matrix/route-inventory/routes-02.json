@@ -126,7 +126,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -135,7 +135,7 @@
     "methodName": "deleteBooks",
     "httpMethod": "DELETE",
     "path": "/books",
-    "permissions": ["Permission.LibraryDeleteBooks"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -174,7 +174,7 @@
     "methodName": "bulkRefreshMetadata",
     "httpMethod": "POST",
     "path": "/books/bulk-refresh-metadata",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -187,7 +187,7 @@
     "methodName": "bulkReExtractCover",
     "httpMethod": "POST",
     "path": "/books/bulk-re-extract-cover",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -200,7 +200,7 @@
     "methodName": "bulkEmbedAudioCover",
     "httpMethod": "POST",
     "path": "/books/bulk-embed-audio-cover",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -213,12 +213,17 @@
     "methodName": "reExtractCover",
     "httpMethod": "POST",
     "path": "/books/:id/re-extract-cover",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/book/book.controller.ts",
@@ -239,7 +244,7 @@
     "methodName": "exportBooks",
     "httpMethod": "POST",
     "path": "/books/export",
-    "permissions": ["Permission.LibraryDownload"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -343,12 +348,17 @@
     "methodName": "renameFile",
     "httpMethod": "PATCH",
     "path": "/books/files/:fileId",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "file",
+      "param": "fileId"
+    }
   },
   {
     "file": "server/src/modules/book/book.controller.ts",
@@ -356,12 +366,17 @@
     "methodName": "deleteFile",
     "httpMethod": "DELETE",
     "path": "/books/files/:fileId",
-    "permissions": ["Permission.LibraryDeleteBooks"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryDeleteBooks",
+      "resource": "file",
+      "param": "fileId"
+    }
   },
   {
     "file": "server/src/modules/audiobook/audiobook.controller.ts",
@@ -499,12 +514,17 @@
     "methodName": "save",
     "httpMethod": "PUT",
     "path": "/books/:bookId/chapters",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -512,12 +532,17 @@
     "methodName": "revert",
     "httpMethod": "POST",
     "path": "/books/:bookId/chapters/revert",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -525,12 +550,17 @@
     "methodName": "writeToFiles",
     "httpMethod": "POST",
     "path": "/books/:bookId/chapters/write",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -538,12 +568,17 @@
     "methodName": "readEmbedded",
     "httpMethod": "GET",
     "path": "/books/:bookId/chapters/embedded",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -551,12 +586,17 @@
     "methodName": "startWrite",
     "httpMethod": "POST",
     "path": "/books/:bookId/chapters/jobs/write",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -564,12 +604,17 @@
     "methodName": "startRead",
     "httpMethod": "POST",
     "path": "/books/:bookId/chapters/jobs/read",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -577,12 +622,17 @@
     "methodName": "startRevert",
     "httpMethod": "POST",
     "path": "/books/:bookId/chapters/jobs/revert",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -590,12 +640,17 @@
     "methodName": "latestJob",
     "httpMethod": "GET",
     "path": "/books/:bookId/chapters/jobs",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -603,12 +658,17 @@
     "methodName": "jobStatus",
     "httpMethod": "GET",
     "path": "/books/:bookId/chapters/jobs/:jobId",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -616,12 +676,17 @@
     "methodName": "lookup",
     "httpMethod": "GET",
     "path": "/books/:bookId/chapters/lookup",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -629,12 +694,17 @@
     "methodName": "readEbook",
     "httpMethod": "GET",
     "path": "/books/:bookId/chapters/ebook",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -642,12 +712,17 @@
     "methodName": "analyze",
     "httpMethod": "POST",
     "path": "/books/:bookId/chapters/analyze",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -655,12 +730,17 @@
     "methodName": "waveform",
     "httpMethod": "GET",
     "path": "/books/:bookId/chapters/waveform",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -668,12 +748,17 @@
     "methodName": "listVersions",
     "httpMethod": "GET",
     "path": "/books/:bookId/chapters/versions",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/chapter-editor/chapter-editor.controller.ts",
@@ -681,12 +766,17 @@
     "methodName": "getVersion",
     "httpMethod": "GET",
     "path": "/books/:bookId/chapters/versions/:versionId",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "bookId"
+    }
   },
   {
     "file": "server/src/modules/book/book.controller.ts",
@@ -746,12 +836,17 @@
     "methodName": "updateMetadata",
     "httpMethod": "PATCH",
     "path": "/books/:id/metadata",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/book/book.controller.ts",
@@ -759,12 +854,17 @@
     "methodName": "updateMetadataLocks",
     "httpMethod": "PATCH",
     "path": "/books/:id/metadata-locks",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/book/book.controller.ts",
@@ -772,12 +872,17 @@
     "methodName": "refreshMetadata",
     "httpMethod": "POST",
     "path": "/books/:id/refresh-metadata",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "write",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/book/book.controller.ts",
@@ -785,12 +890,17 @@
     "methodName": "getIsbnCandidates",
     "httpMethod": "GET",
     "path": "/books/:id/isbn-candidates",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/book/book.controller.ts",
@@ -798,12 +908,17 @@
     "methodName": "getWriteLog",
     "httpMethod": "GET",
     "path": "/books/:id/write-log",
-    "permissions": ["Permission.LibraryEditMetadata"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "read",
+    "scopedPermission": {
+      "permission": "Permission.LibraryEditMetadata",
+      "resource": "book",
+      "param": "id"
+    }
   },
   {
     "file": "server/src/modules/book/book.controller.ts",
@@ -863,12 +978,12 @@
     "methodName": "getConfig",
     "httpMethod": "GET",
     "path": "/book-metadata-fetch/config",
-    "permissions": ["Permission.ManageMetadataConfig"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/book-metadata-fetch/book-metadata-fetch.controller.ts",
@@ -876,12 +991,12 @@
     "methodName": "listLibraryConfigs",
     "httpMethod": "GET",
     "path": "/book-metadata-fetch/config/libraries",
-    "permissions": ["Permission.ManageMetadataConfig"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/book-metadata-fetch/book-metadata-fetch.controller.ts",
@@ -893,7 +1008,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -902,12 +1017,12 @@
     "methodName": "getLibraryConfig",
     "httpMethod": "GET",
     "path": "/book-metadata-fetch/config/libraries/:id",
-    "permissions": ["Permission.ManageMetadataConfig"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/book-metadata-fetch/book-metadata-fetch.controller.ts",
@@ -915,12 +1030,12 @@
     "methodName": "updateLibraryConfig",
     "httpMethod": "PUT",
     "path": "/book-metadata-fetch/config/libraries/:id",
-    "permissions": ["Permission.ManageMetadataConfig"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/book-metadata-fetch/book-metadata-fetch.controller.ts",
@@ -932,7 +1047,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -945,7 +1060,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -954,12 +1069,12 @@
     "methodName": "triggerForLibrary",
     "httpMethod": "POST",
     "path": "/book-metadata-fetch/run/:libraryId",
-    "permissions": ["Permission.ManageMetadataConfig"],
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/book-metadata-fetch/book-metadata-fetch.controller.ts",
@@ -971,7 +1086,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -984,7 +1099,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -997,7 +1112,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1010,7 +1125,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1023,7 +1138,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1036,7 +1151,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1049,7 +1164,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1062,7 +1177,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {

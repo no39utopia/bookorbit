@@ -133,6 +133,7 @@ async function uploadSingle(item: FileUploadItem, url: string, target: UploadTar
 
 export function useBookUpload() {
   const files = ref<FileUploadItem[]>([])
+  let uploadGeneration = 0
 
   const pendingCount = computed(() => files.value.filter((f) => f.status === 'pending').length)
   const isUploading = computed(() => files.value.some((f) => f.status === 'uploading'))
@@ -172,6 +173,7 @@ export function useBookUpload() {
   }
 
   function reset() {
+    uploadGeneration++
     releaseSessions(files.value)
     files.value = []
   }
@@ -190,17 +192,22 @@ export function useBookUpload() {
     }
   }
 
-  async function startUpload(libraryId: number, folderId?: number) {
+  async function startUpload(libraryId: number, folderId?: number, administrative = false) {
     const baseUrl = `/api/v1/libraries/${libraryId}/upload`
+    const params = new URLSearchParams()
+    if (folderId !== undefined) params.set('folderId', String(folderId))
+    if (administrative) params.set('scope', 'admin')
     await uploadPending(
-      folderId !== undefined ? `${baseUrl}?folderId=${folderId}` : baseUrl,
+      params.size ? `${baseUrl}?${params}` : baseUrl,
       folderId !== undefined ? { kind: 'library', libraryId, folderId } : { kind: 'library', libraryId },
     )
   }
 
   /** Sends the files to the library's dock, where metadata is fetched and they wait to be filed. */
-  async function startDockUpload(libraryId: number) {
-    await uploadPending(`/api/v1/book-dock/upload?libraryId=${libraryId}`, { kind: 'book_dock', libraryId })
+  async function startDockUpload(libraryId: number, administrative = false) {
+    const params = new URLSearchParams({ libraryId: String(libraryId) })
+    if (administrative) params.set('scope', 'admin')
+    await uploadPending(`/api/v1/book-dock/upload?${params}`, { kind: 'book_dock', libraryId })
   }
 
   async function uploadPending(url: string, target: UploadTarget) {
@@ -208,8 +215,10 @@ export function useBookUpload() {
     if (pending.length === 0) return
 
     // Process pending items with a concurrency limit of UPLOAD_CONCURRENCY
+    const generation = ++uploadGeneration
     let index = 0
     async function runNext(): Promise<void> {
+      if (generation !== uploadGeneration) return
       const item = pending[index++]
       if (!item) return
       await uploadSingle(item, url, target)

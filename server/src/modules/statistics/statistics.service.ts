@@ -30,13 +30,8 @@ export class StatisticsService {
   ) {}
 
   async getMetadataScoreDistribution(user: RequestUser, query: StatisticsFilterQueryDto): Promise<MetadataScoreDistribution> {
-    return this.withStatisticsCache('metadata-score-distribution', user, query, async () => {
-      const raw = await this.repo.metadataScoreDistribution(
-        await this.statsLibraryIds(user, query.libraryIds),
-        user.isSuperuser,
-        user.contentFilters,
-        query.libraryIds,
-      );
+    return this.withStatisticsCache('metadata-score-distribution', user, query, async (visibleLibraryIds) => {
+      const raw = await this.repo.metadataScoreDistribution(visibleLibraryIds, user.isSuperuser, user.contentFilters, query.libraryIds);
       const byMin = new Map(raw.bins.map((b) => [b.minScore, b.count]));
       const bins = Array.from({ length: METADATA_SCORE_BIN_COUNT }, (_, i) => {
         const minScore = i * 10;
@@ -61,9 +56,9 @@ export class StatisticsService {
   }
 
   async getGenreDistribution(user: RequestUser, query: StatisticsFilterQueryDto): Promise<StatisticsResult<GenreDistributionItem>> {
-    return this.withStatisticsCache('genre-distribution', user, query, async () => {
+    return this.withStatisticsCache('genre-distribution', user, query, async (visibleLibraryIds) => {
       const { items: raw, unknownCount } = await this.repo.genreDistribution(
-        await this.statsLibraryIds(user, query.libraryIds),
+        visibleLibraryIds,
         user.isSuperuser,
         user.contentFilters,
         query.libraryIds,
@@ -77,15 +72,19 @@ export class StatisticsService {
     return visibleIdsOrAllForPlace(this.libraryScope, user, 'stats', requestedLibraryIds);
   }
 
-  private withStatisticsCache<T>(
+  private async withStatisticsCache<T>(
     endpoint: string,
     user: RequestUser,
     query: { libraryIds?: number[] },
-    load: () => Promise<T>,
+    load: (visibleLibraryIds: number[] | null) => Promise<T>,
     extraScope: Record<string, string | number | boolean> = {},
   ): Promise<T> {
-    const key = this.buildCacheKey(endpoint, user, query.libraryIds, extraScope);
-    return this.cache.get(String(user.id), principalCacheKey(user, key), load);
+    const visibleIds = await this.statsLibraryIds(user, query.libraryIds);
+    const key = this.buildCacheKey(endpoint, user, query.libraryIds, {
+      ...extraScope,
+      authorizedLibraries: visibleIds === null ? '*' : [...visibleIds].sort((a, b) => a - b).join(','),
+    });
+    return this.cache.get(String(user.id), principalCacheKey(user, key), () => load(visibleIds));
   }
 
   private buildCacheKey(
