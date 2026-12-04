@@ -31,6 +31,9 @@ RUN VITE_BUILD_SOURCE_REVISION="$SOURCE_REVISION" pnpm --config.verify-deps-befo
 # Stage 2: Build server + create deploy bundle
 FROM base AS server-builder
 WORKDIR /app
+# Optional, e.g. --build-arg NODE_OPTIONS=--max-old-space-size=3584 on small build hosts where tsc
+# reaches the default V8 heap limit. Empty by default; it does not reach the runtime image.
+ARG NODE_OPTIONS
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY patches/ ./patches/
