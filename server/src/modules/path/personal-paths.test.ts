@@ -31,6 +31,7 @@ describe('personal filesystem authorization with real directories', () => {
     const repo = {
       findLibraryFolders: () => Promise.resolve([...folders]),
       findUserIdentity: (id: number) => Promise.resolve([alice, bob, admin].find((user) => user.id === id)),
+      findWriteRoots: () => Promise.resolve([]),
     };
     const scope = new LibraryScopeService({
       findGrantedLevels: (id: number) => Promise.resolve([...(grants.get(id) ?? [])].map(([id, accessLevel]) => ({ id, accessLevel }))),
@@ -46,7 +47,7 @@ describe('personal filesystem authorization with real directories', () => {
       repo as never,
       scope,
     );
-    paths = new PathService(policy);
+    paths = new PathService(policy, repo as never);
     insight = new FolderInsightService(policy, paths);
   }
 

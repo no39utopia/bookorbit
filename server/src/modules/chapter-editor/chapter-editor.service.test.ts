@@ -1,4 +1,4 @@
-import { ConflictException, HttpException, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, HttpException, NotFoundException } from '@nestjs/common';
 import {
   Permission,
   BOOK_CHAPTERS_ERROR_CODES,
@@ -110,7 +110,7 @@ function makeService(
     findVersion: vi.fn().mockResolvedValue(null),
     findEbookFiles: vi.fn().mockResolvedValue(options.ebookFiles ?? []),
   };
-  const bookService = { verifyBookAccess: vi.fn().mockResolvedValue(undefined) };
+  const bookService = { verifyBookAccess: vi.fn().mockResolvedValue(undefined), verifyBookPermission: vi.fn().mockResolvedValue(undefined) };
   const audiobookChapters = {
     saveEditedChapters: vi.fn().mockResolvedValue(undefined),
     saveLookedUpChapters: vi.fn().mockResolvedValue(undefined),
@@ -1110,7 +1110,17 @@ describe('ChapterEditorService.bulkLookup', () => {
       reason: null,
       result: { provider: 'audible', chapterCount: 3, runtimeMs: 105_000, totalDurationMs: 100_000, isAccurate: true },
     });
-    expect(bookService.verifyBookAccess).toHaveBeenCalledTimes(2);
+    expect(bookService.verifyBookPermission).toHaveBeenCalledTimes(2);
+    expect(bookService.verifyBookPermission).toHaveBeenCalledWith(BOOK_ID, expect.objectContaining({ id: USER.id }), Permission.LibraryEditMetadata);
+  });
+
+  it('skips a book the queuer can no longer edit without asking Audible', async () => {
+    const { service, bookService, lookupService, audiobookChapters } = makeService();
+    bookService.verifyBookPermission.mockRejectedValueOnce(new ForbiddenException('No access'));
+
+    await expect(service.bulkLookup(BOOK_ID, USER.id)).resolves.toEqual({ status: 'skipped', reason: 'access_changed', result: null });
+    expect(lookupService.lookup).not.toHaveBeenCalled();
+    expect(audiobookChapters.saveLookedUpChapters).not.toHaveBeenCalled();
   });
 
   it('skips mutation when the queuer is gone', async () => {
