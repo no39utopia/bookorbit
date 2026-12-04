@@ -50,6 +50,7 @@ function makeContext(
     storyGuidesBuilding: boolean
     discoverEnabled: boolean
     publicDemo: boolean
+    ownsLibrary: boolean
   }> = {},
 ) {
   const permissions = overrides.permissions ?? []
@@ -65,6 +66,7 @@ function makeContext(
     storyGuidesBuilding: overrides.storyGuidesBuilding,
     discoverEnabled: overrides.discoverEnabled,
     publicDemo: overrides.publicDemo,
+    ownsLibrary: overrides.ownsLibrary,
   }
 }
 
@@ -133,6 +135,11 @@ describe('sidebar nav registry', () => {
     expect(entry('jobs').isActive(makeRoute('jobs-activity'))).toBe(true)
     expect(entry('jobs').isActive(makeRoute('jobs-story-guides'))).toBe(true)
     expect(entry('jobs').to).toEqual({ name: 'jobs-activity' })
+  })
+
+  it('shows Jobs to a library owner without an instance permission', () => {
+    expect(allowedIds(makeContext({ ownsLibrary: true }))).toContain('jobs')
+    expect(allowedIds(makeContext({ storyGuidesBuilding: true, ownsLibrary: false }))).not.toContain('jobs')
   })
 
   it('groups Statistics, History, Timeline, Achievements and Annotations in the Reading zone', () => {
