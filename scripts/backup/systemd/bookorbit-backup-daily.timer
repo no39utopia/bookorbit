@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted BookOrbit backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=yes
+RandomizedDelaySec=10m
+Unit=bookorbit-backup@backup.service
+
+[Install]
+WantedBy=timers.target
