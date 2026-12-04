@@ -2865,7 +2865,7 @@ describe('BookService', () => {
         await expect(service.refreshMetadataBulkItem(1, user)).resolves.toEqual({ status: 'success', detail: { id: 1 } });
         await service.refreshMetadataBulkItem(1, user, { ignoreCache: true });
 
-        expect(libraryService.verifyAccessLevel).toHaveBeenCalledWith(user, 7, 'editor');
+        expect(libraryService.verifyPermission).toHaveBeenCalledWith(user, 7, Permission.LibraryEditMetadata);
         expect(refreshSpy).toHaveBeenNthCalledWith(1, 1, false, user, { cacheDirective: { policy: 'default', allowFallback: true } });
         expect(refreshSpy).toHaveBeenNthCalledWith(2, 1, false, user, { cacheDirective: { policy: 'refresh', allowFallback: true } });
       });
@@ -2883,7 +2883,7 @@ describe('BookService', () => {
         const user = makeUser();
         const refreshSpy = vi.spyOn(service, 'refreshMetadata');
         bookRepo.findLibraryIdByBookId.mockResolvedValueOnce(null).mockResolvedValueOnce(7);
-        libraryService.verifyAccessLevel.mockRejectedValueOnce(new ForbiddenException('Editor access required'));
+        libraryService.verifyPermission.mockRejectedValueOnce(new ForbiddenException('Missing permission'));
 
         await expect(service.refreshMetadataBulkItem(1, user)).resolves.toEqual({ status: 'skipped', code: 'not-found' });
         await expect(service.refreshMetadataBulkItem(2, user)).resolves.toEqual({ status: 'skipped', code: 'no-access' });
@@ -2934,7 +2934,7 @@ describe('BookService', () => {
       it('reExtractCoverBulkItem passes over a book the actor can no longer edit', async () => {
         const { service, bookRepo, libraryService } = makeService();
         bookRepo.findLibraryIdByBookId.mockResolvedValue(7);
-        libraryService.verifyAccessLevel.mockRejectedValue(new ForbiddenException('Editor access required'));
+        libraryService.verifyPermission.mockRejectedValue(new ForbiddenException('Missing permission'));
 
         await expect(service.reExtractCoverBulkItem(1, makeUser())).resolves.toEqual({ status: 'skipped', code: 'no-access' });
 
@@ -3004,9 +3004,9 @@ describe('BookService', () => {
 
       const result = await service.deleteBooks([3, 4], user);
 
-      expect(libraryService.verifyAccessLevel).toHaveBeenCalledTimes(2);
-      expect(libraryService.verifyAccessLevel).toHaveBeenCalledWith(user, 7, 'editor');
-      expect(libraryService.verifyAccessLevel).toHaveBeenCalledWith(user, 9, 'editor');
+      expect(libraryService.verifyPermission).toHaveBeenCalledTimes(2);
+      expect(libraryService.verifyPermission).toHaveBeenCalledWith(user, 7, Permission.LibraryDeleteBooks);
+      expect(libraryService.verifyPermission).toHaveBeenCalledWith(user, 9, Permission.LibraryDeleteBooks);
       expect(bookRepo.deleteByIdsAndInvalidateScanState).toHaveBeenCalledWith([3, 4]);
       expect(mockRm).toHaveBeenCalledWith('/tmp/books/covers/3', { recursive: true, force: true });
       expect(mockRm).toHaveBeenCalledWith('/tmp/books/covers/4', { recursive: true, force: true });
@@ -7187,7 +7187,7 @@ describe('BookService', () => {
     it('passes over a book that is gone or no longer editable without touching its files', async () => {
       const { service, bookRepo, libraryService, fileWriteService } = arrange();
       bookRepo.findLibraryIdByBookId.mockResolvedValueOnce(null);
-      libraryService.verifyAccessLevel.mockRejectedValueOnce(new ForbiddenException('Editor access required'));
+      libraryService.verifyPermission.mockRejectedValueOnce(new ForbiddenException('Missing permission'));
 
       await expect(service.embedAudioCoverBulkItem(1, user)).resolves.toEqual(expect.objectContaining({ status: 'skipped', code: 'not-found' }));
       await expect(service.embedAudioCoverBulkItem(2, user)).resolves.toEqual(expect.objectContaining({ status: 'skipped', code: 'no-access' }));

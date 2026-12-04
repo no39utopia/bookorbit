@@ -8,7 +8,7 @@ import { provideLibrarySettingsMode } from '../../composables/useLibrarySettings
 const apiMock = vi.hoisted(() => vi.fn<(path: string, init?: RequestInit) => Promise<{ ok: boolean; json: () => Promise<unknown> }>>())
 const toastMock = vi.hoisted(() => ({ success: vi.fn<(message: string) => void>(), error: vi.fn<(message: string) => void>() }))
 
-vi.mock('@/lib/api', () => ({ setOnAuthFailure: vi.fn(), api: (path: string, init?: RequestInit) => apiMock(path, init) }))
+vi.mock('@/lib/api', () => ({ setOnAuthFailure: vi.fn<() => void>(), api: (path: string, init?: RequestInit) => apiMock(path, init) }))
 vi.mock('@/features/auth/composables/useAuth', () => ({ useAuth: () => ({ user: ref({ id: 42, isSuperuser: true }) }) }))
 vi.mock('vue-sonner', () => ({ toast: toastMock }))
 vi.mock('@vueuse/core', async (importOriginal) => ({ ...(await importOriginal<typeof import('@vueuse/core')>()), useMediaQuery: () => ref(false) }))
@@ -110,7 +110,7 @@ describe('BookMetadataFetchSettings', () => {
     toastMock.error.mockReset()
     libraries = [entry(2, 'Audiobooks'), entry(6, 'Comics', { conditions: { scoreThreshold: { enabled: true, threshold: 75 } } })]
     apiMock.mockImplementation(async (path, init) => {
-      expect(new URL(path, 'https://fixture.invalid').searchParams.get('scope')).toBe('admin')
+      if (new URL(path, 'https://fixture.invalid').searchParams.get('scope') !== 'admin') throw new Error(`expected scope=admin: ${path}`)
       path = path.split('?')[0]!
       const method = init?.method ?? 'GET'
       if (path === '/api/v1/book-metadata-fetch/config' && method === 'GET') return ok(global)
