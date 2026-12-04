@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+fail() { printf 'BookOrbit backup: %s\n' "$*" >&2; exit 1; }
+log() { printf '%s BookOrbit backup: %s\n' "$(date -u +%FT%TZ)" "$*"; }
+
+script_dir=$(dirname "$(realpath -- "${BASH_SOURCE[0]}")")
+action=${1:-}
+settings=${2:-}
+case "$action" in backup|check|retention|capacity) ;; *) fail 'usage: bookorbit-backup {backup|check|retention|capacity} /absolute/config';; esac
+
+private_file() {
+  [[ $1 = /* && -f $1 && ! -L $1 && -O $1 ]] || fail 'expected a private, owned regular file with an absolute path'
+  local mode
+  mode=$(stat -c %a -- "$1")
+  (( (8#$mode & 077) == 0 )) || fail 'configuration and credential files require mode 0600 or stricter'
+}
+private_file "$settings"
+# This is trusted shell configuration, owned by the backup account.
+source "$settings"
+: "${WORK_DIR:?}" "${BACKUP_HOST:?}" "${RESTIC_REPOSITORY:?}" "${RESTIC_PASSWORD_FILE:?}"
+[[ $BACKUP_HOST =~ ^[[:alnum:]._-]+$ ]] || fail 'invalid snapshot host label'
+[[ $WORK_DIR = /* && -d $WORK_DIR && ! -L $WORK_DIR && -O $WORK_DIR ]] || fail 'use a dedicated private work directory'
+[[ $(stat -c %a -- "$WORK_DIR") = 700 ]] || fail 'work directory requires mode 0700'
+private_file "$RESTIC_PASSWORD_FILE"
+export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE
+unset RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND RESTIC_REPOSITORY_FILE
+restic_args=(--retry-lock 2m)
+tag=bookorbit
+exec 9>"$WORK_DIR/backup.lock"
+flock -n 9 || fail 'another local backup or maintenance job is active'
+
+numeric() { [[ $1 =~ ^(0|[1-9][0-9]*)$ ]] || fail 'capacity and retention values must be nonnegative decimal integers'; }
+
+if [[ $RESTIC_REPOSITORY =~ ^rclone:([A-Za-z0-9_-]+):([A-Za-z0-9][A-Za-z0-9._/-]*)$ ]]; then
+  drive=${BASH_REMATCH[1]}
+  location=${BASH_REMATCH[2]}
+  [[ /$location/ != *'/../'* && /$location/ != *'/./'* ]] || fail 'use a dedicated repository folder'
+  : "${RCLONE_CONFIG:?}"
+  private_file "$RCLONE_CONFIG"
+  export RCLONE_CONFIG
+elif [[ $RESTIC_REPOSITORY = /* ]]; then
+  drive=
+else
+  fail 'set an absolute local repository or rclone:REMOTE:dedicated-folder'
+fi
+
+capacity() {
+  [[ -n $drive ]] || return 0
+  local reserve=${DRIVE_RESERVE_GIB:-30}
+  numeric "$reserve"
+  rclone about "$drive:" --json | python3 -c '
+import json, sys
+free = json.load(sys.stdin).get("free")
+minimum = int(sys.argv[1]) * 1024**3
+if not isinstance(free, int):
+    sys.exit("Drive did not report available capacity")
+print(f"Drive capacity: {free / 1024**3:.2f} GiB free; {minimum / 1024**3:.2f} GiB required")
+if free < minimum:
+    sys.exit("Drive below the configured capacity floor")
+' "$reserve"
+}
+
+case "$action" in
+  capacity) capacity; exit ;;
+  check)
+    restic "${restic_args[@]}" check --read-data-subset "${CHECK_SUBSET:-5%}"
+    log 'repository integrity check completed'
+    exit ;;
+  retention)
+    daily=${KEEP_DAILY:-7}; weekly=${KEEP_WEEKLY:-4}; monthly=${KEEP_MONTHLY:-3}
+    numeric "$daily"; numeric "$weekly"; numeric "$monthly"
+    retain=(--group-by host,tags --host "$BACKUP_HOST" --tag "$tag" --keep-last 2 --keep-tag known-good
+      --keep-daily "$daily" --keep-weekly "$weekly" --keep-monthly "$monthly")
+    if [[ ${APPLY_RETENTION:-0} = 1 ]]; then
+      restic "${restic_args[@]}" snapshots --host "$BACKUP_HOST" --tag "$tag,known-good" --json |
+        python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin) else "Tag a verified recovery point known-good before applying retention")'
+      restic "${restic_args[@]}" check --read-data-subset "${CHECK_SUBSET:-5%}"
+      restic "${restic_args[@]}" forget "${retain[@]}"
+    else
+      restic "${restic_args[@]}" forget --dry-run "${retain[@]}"
+    fi
+    exit ;;
+esac
+
+: "${COMPOSE_PROJECT:?}" "${APP_SERVICE:?}" "${DB_SERVICE:?}" "${DB_USER:?}" "${DB_NAME:?}"
+declare -p COMPOSE MEDIA_ROOTS CONFIG_FILES >/dev/null 2>&1 || fail 'define COMPOSE, MEDIA_ROOTS and CONFIG_FILES arrays'
+(( ${#COMPOSE[@]} && ${#MEDIA_ROOTS[@]} && ${#CONFIG_FILES[@]} )) || fail 'capture scope and non-secret configuration are required'
+health_wait=${RESTART_HEALTH_SECONDS:-300}
+stage_min=${STAGE_MIN_GIB:-10}
+numeric "$health_wait"; numeric "$stage_min"
+capacity
+restic "${restic_args[@]}" snapshots --json >/dev/null
+available=$(df -PB1 -- "$WORK_DIR" | awk 'NR==2{print $4}')
+(( available >= stage_min * 1024**3 )) || fail 'staging filesystem below configured free-space floor'
+
+app=$("${COMPOSE[@]}" ps -q "$APP_SERVICE")
+db=$("${COMPOSE[@]}" ps -q "$DB_SERVICE")
+[[ $app =~ ^[0-9a-f]{12,64}$ && $db =~ ^[0-9a-f]{12,64}$ && $app != "$db" ]] || fail 'expected one existing container for each service'
+for entry in "$app:$APP_SERVICE" "$db:$DB_SERVICE"; do
+  identifier=${entry%%:*}
+  service=${entry#*:}
+  actual=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}/{{index .Config.Labels "com.docker.compose.service"}} {{.State.Running}}' "$identifier")
+  [[ $actual = "$COMPOSE_PROJECT/$service true" ]] || fail 'container project, service or running state did not match'
+done
+[[ $(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$app") = healthy ]] || fail 'application must be healthy before capture'
+image=$(docker inspect --format '{{.Image}}' "$app")
+platform=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image")
+db_image=$(docker inspect --format '{{.Image}}' "$db")
+mounted=$(docker inspect --format '{{range .Mounts}}{{if ne .Type "tmpfs"}}{{println .Destination}}{{end}}{{end}}' "$app" | sed '/^$/d' | sort)
+configured=$(printf '%s\n' "${MEDIA_ROOTS[@]}" | sort)
+[[ $mounted = "$configured" ]] || fail 'configured roots must match the application persistent mount destinations exactly'
+relative=()
+for target in "${MEDIA_ROOTS[@]}"; do
+  [[ $target =~ ^/[a-zA-Z0-9._-]+(/[a-zA-Z0-9._-]+)*$ && $target/ != *'/../'* && $target/ != *'/./'* ]] || fail 'unsupported storage mount path'
+  for other in "${MEDIA_ROOTS[@]}"; do
+    [[ $other != "$target/"* ]] || fail 'nested mount destinations require a separate capture plan'
+  done
+  relative+=("${target#/}")
+done
+
+capture=$(mktemp -d "$WORK_DIR/capture.XXXXXXXX")
+paused=0
+finish() {
+  local status=$?
+  trap - EXIT
+  if (( paused )); then
+    if ! docker start "$app" >/dev/null; then
+      log 'ERROR: application restart failed, operator action required'
+      status=1
+    fi
+  fi
+  rm -rf -- "$capture"
+  if (( status != 0 )); then log "FAILED (exit $status)"; fi
+  exit "$status"
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+mkdir "$capture/install-config"
+for file in "${CONFIG_FILES[@]}"; do
+  name=${file##*/}
+  [[ $file = /* && -f $file && ! -L $file && $name =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(yaml|yml|json|md|txt|example)$ ]] || fail 'expected an allowlisted non-secret configuration file'
+  [[ ! -e $capture/install-config/$name ]] || fail 'configuration filenames collide'
+  cp -- "$file" "$capture/install-config/$name"
+done
+{
+  printf 'format\tbookorbit-backup-v1\napp-image\t%s\ndb-image\t%s\n' "$image" "$db_image"
+  printf 'media-root\t%s\n' "${MEDIA_ROOTS[@]}"
+} > "$capture/manifest.tsv"
+
+sessions() {
+  docker exec "$db" psql -XAt -v ON_ERROR_STOP=1 -U "$DB_USER" -d "$DB_NAME" -c \
+    'SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()'
+}
+paused=1
+log 'pausing application writes for the database and storage capture'
+docker stop --timeout 30 "$app" >/dev/null
+[[ $(sessions) = 0 ]] || fail 'other database sessions are still connected'
+docker exec "$db" pg_dump --format=custom --no-owner --no-privileges -U "$DB_USER" -d "$DB_NAME" > "$capture/database.dump"
+docker run --rm --pull=never --platform "$platform" --network none --read-only --user 0:0 --volumes-from "$app:ro" \
+  --entrypoint tar "$image" -C / -cf - "${relative[@]}" > "$capture/media.tar"
+[[ $(sessions) = 0 ]] || fail 'another database session connected during capture'
+docker start "$app" >/dev/null
+paused=0
+log 'application restarted, finishing integrity and off-site transfer'
+docker exec -i "$db" pg_restore --list < "$capture/database.dump" >/dev/null
+(
+  cd "$capture"
+  sha256sum database.dump media.tar manifest.tsv install-config/* > SHA256SUMS
+  python3 "$script_dir/verify-set.py" .
+  restic "${restic_args[@]}" backup --host "$BACKUP_HOST" --tag "$tag" database.dump media.tar manifest.tsv install-config SHA256SUMS
+)
+log 'snapshot committed, confirming application health'
+deadline=$((SECONDS + health_wait))
+while :; do
+  status=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$app")
+  [[ $status != exited && $status != dead ]] || fail 'application exited after restart'
+  [[ $status != healthy ]] || break
+  (( SECONDS < deadline )) || fail 'application did not become healthy after restart'
+  sleep 3
+done
+log 'backup and application health checks completed'

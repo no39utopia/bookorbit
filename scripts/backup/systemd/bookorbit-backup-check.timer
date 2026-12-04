@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly BookOrbit repository integrity check
+
+[Timer]
+OnCalendar=Sun *-*-* 09:00:00
+Persistent=yes
+Unit=bookorbit-backup@check.service
+
+[Install]
+WantedBy=timers.target
