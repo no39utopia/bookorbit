@@ -52,8 +52,8 @@ function remove() {
         :id="`provider-authorization-${provider.key}`"
         v-model="authorization"
         v-bind="SECRET_INPUT_ATTRS"
-        type="password"
-        class="input-field min-w-48 flex-1"
+        type="text"
+        class="input-field input-secret min-w-48 flex-1"
         :placeholder="placeholder"
         :maxlength="8192"
       />

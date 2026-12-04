@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { validatePattern, type Library } from '@bookorbit/types'
-import { useLibrarySettingsApi, useLibrarySettingsMode } from '@/features/settings/composables/useLibrarySettingsMode'
+import { useLibrarySettingsApi } from '@/features/settings/composables/useLibrarySettingsMode'
 import { useLibraries } from '@/features/library/composables/useLibraries'
 import { findUnbalancedDelimiter, findUnknownModifier } from '../lib/pattern-highlight'
 import {
@@ -41,7 +41,6 @@ export function useFileNamingRules() {
   const api = useLibrarySettingsApi()
   const { t } = useI18n()
   const { libraries, fetchLibraries } = useLibraries()
-  const administratorMode = useLibrarySettingsMode()
   const ownedLibraries = computed(() => libraries.value.filter((library) => library.accessLevel === 'owner'))
 
   const savedPatterns = ref<Record<string, Draft>>({})
