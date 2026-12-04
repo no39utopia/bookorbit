@@ -13,16 +13,19 @@ const permissionState = {
   demoRestricted: false,
 }
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({
-    hasPermission: (name: string) => permissionState.allowed.has(name),
-    isDemoRestrictedAccount: {
-      get value() {
-        return permissionState.demoRestricted
+vi.mock('@/features/auth/composables/usePermissions', async () => {
+  const { fakePermissions } = await import('@/features/auth/test/permissions')
+  return {
+    usePermissions: () => ({
+      ...fakePermissions((name) => permissionState.allowed.has(name)),
+      isDemoRestrictedAccount: {
+        get value() {
+          return permissionState.demoRestricted
+        },
       },
-    },
-  }),
-}))
+    }),
+  }
+})
 
 vi.mock('@/features/book/composables/useMetadataFieldSearch', () => ({
   usePublisherSearch: () => ({ search: vi.fn<(query: string) => Promise<string[]>>().mockResolvedValue([]) }),
@@ -53,6 +56,7 @@ const globalStubs = {
   },
 }
 
+// Hosts resolve edit and download rights from the selected books' library roles and pass them in.
 function mountBar() {
   return mount(SelectionActionBar, {
     props: {
@@ -60,6 +64,8 @@ function mountBar() {
       count: 3,
       inCollection: false,
       inFlight: null,
+      metadataEditable: permissionState.allowed.has('library_edit_metadata'),
+      downloadable: permissionState.allowed.has('library_download'),
     },
     global: globalStubs,
   })

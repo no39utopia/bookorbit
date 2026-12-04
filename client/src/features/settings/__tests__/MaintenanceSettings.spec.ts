@@ -1,5 +1,5 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { ref } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n'
 import { api } from '@/lib/api'
@@ -7,11 +7,14 @@ import { useBookUpload } from '@/features/library/composables/useBookUpload'
 import { useAddBookFile } from '@/features/book/composables/useAddBookFile'
 import { useAppInfo } from '../composables/useAppInfo'
 import MaintenanceSettings from '../MaintenanceSettings.vue'
+import { provideLibrarySettingsMode } from '../composables/useLibrarySettingsMode'
 
 vi.mock('@/lib/api', () => ({
   api: vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(),
   getValidToken: vi.fn<() => Promise<string | null>>().mockResolvedValue(null),
+  setOnAuthFailure: vi.fn<(callback: () => void) => void>(),
 }))
+vi.mock('@/features/auth/composables/useAuth', () => ({ useAuth: () => ({ user: ref({ id: 1, isSuperuser: true }) }) }))
 vi.mock('@/features/auth/composables/usePermissions', () => ({
   usePermissions: () => ({ isSuperuser: ref(true) }),
 }))
@@ -29,8 +32,15 @@ function makeFile(sizeMb: number): File {
   return file
 }
 
+// Instance upload limits live in Administrator Mode; the personal view only offers scans of owned libraries.
 async function mountSettings() {
-  wrapper = mount(MaintenanceSettings, {
+  const AdministratorModeHost = defineComponent({
+    setup() {
+      provideLibrarySettingsMode(ref(true)).toggleAdministratorMode()
+      return () => h(MaintenanceSettings)
+    },
+  })
+  wrapper = mount(AdministratorModeHost, {
     global: { stubs: { MigrationModal: true, SettingsPageHeader: true, ToggleSwitch: true } },
   })
   await flushPromises()
@@ -64,7 +74,7 @@ describe('MaintenanceSettings upload limit', () => {
     await saveLimit(900)
     upload.addFiles([makeFile(600)])
 
-    expect(mockApi).toHaveBeenLastCalledWith('/api/v1/app-settings/max_upload_size_mb', {
+    expect(mockApi).toHaveBeenLastCalledWith('/api/v1/app-settings/max_upload_size_mb?scope=admin', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ value: '900' }),

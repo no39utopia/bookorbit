@@ -11,9 +11,9 @@ vi.mock('@/features/library/composables/useLibraries', () => ({
   useLibraries: () => ({ libraries: ref([{ id: 1, accessLevel: 'editor' }]) }),
 }))
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: hasPermissionMock, isDemoRestrictedAccount: { value: false }, isSuperuser: { value: false } }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule(hasPermissionMock),
+)
 
 const book: BookCard = {
   id: 12,

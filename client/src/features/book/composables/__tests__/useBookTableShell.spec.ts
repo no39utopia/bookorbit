@@ -33,9 +33,9 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: mocks.routerPush }),
 }))
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: () => true, isSuperuser: ref(false) }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule(() => true),
+)
 vi.mock('@/features/library/composables/useLibraries', () => ({
   useLibraries: () => ({ libraries: ref([{ id: 7, accessLevel: 'editor' }]) }),
 }))

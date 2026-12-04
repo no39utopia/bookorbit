@@ -14,10 +14,6 @@ const mocks = vi.hoisted(() => ({
   api: vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(),
 }))
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: (name: string) => mocks.permissions.has(name) }),
-}))
-
 vi.mock('@/lib/api', () => ({ api: mocks.api }))
 
 const t = i18n.global.t
@@ -64,6 +60,8 @@ function mountDialog(props: { capability?: ReadAloudCapability; initial?: ReadAl
       defaultLanguage: props.defaultLanguage === undefined ? 'en-GB' : props.defaultLanguage,
       initial: props.initial ?? null,
       busy: false,
+      // The host decides from the book's library role whether replacing (deleting) a read-along is allowed.
+      canDeleteBooks: mocks.permissions.has(Permission.LibraryDeleteBooks),
       error: null,
     },
     global: { stubs: DIALOG_STUBS },

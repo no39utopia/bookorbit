@@ -45,9 +45,9 @@ vi.mock('vue-router', async (importOriginal) => ({
 
 vi.mock('vue-sonner', () => ({ toast: mocks.toast }))
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: (permission: string) => mocks.permissions.has(permission), isSuperuser: ref(false) }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule((permission) => mocks.permissions.has(permission)),
+)
 
 const libraries = ref<Library[]>([])
 vi.mock('@/features/library/composables/useLibraries', () => ({ useLibraries: () => ({ libraries }) }))

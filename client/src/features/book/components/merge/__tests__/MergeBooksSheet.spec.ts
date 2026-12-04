@@ -40,9 +40,9 @@ vi.mock('vue-router', async (importOriginal) => ({
 
 vi.mock('vue-sonner', () => ({ toast: mocks.toast }))
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: (permission: string) => mocks.permissions.has(permission), isSuperuser: ref(false) }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule((permission) => mocks.permissions.has(permission)),
+)
 
 const libraries = ref<Library[]>([])
 vi.mock('@/features/library/composables/useLibraries', () => ({ useLibraries: () => ({ libraries }) }))
@@ -370,18 +370,17 @@ describe('MergeBooksSheet review step', () => {
     expect(warnings.every((warning) => warning.text().length > 0)).toBe(true)
   })
 
-  it('offers removing identical copies only with the delete permission', async () => {
-    const preview = mergePreview({
-      canRemoveIdenticalCopies: true,
-      files: [mergePreview().files[0]!, { ...mergePreview().files[1]!, identical: true }],
-    })
-    respond(PREVIEW_URL, () => jsonResponse(preview))
+  // Delete rights depend on the role in every library involved, so the preview's flag decides, not a global permission.
+  it('offers removing identical copies only when the preview grants deleting them', async () => {
+    const files = [mergePreview().files[0]!, { ...mergePreview().files[1]!, identical: true }]
+    respond(PREVIEW_URL, () => jsonResponse(mergePreview({ canRemoveIdenticalCopies: false, files })))
+    mocks.permissions = new Set(['library_merge_books', 'library_delete_books'])
     await mountSheet()
     await toReview()
     expect(wrapper!.find('[data-testid="merge-remove-identical"]').exists()).toBe(false)
     wrapper!.unmount()
 
-    mocks.permissions = new Set(['library_delete_books'])
+    respond(PREVIEW_URL, () => jsonResponse(mergePreview({ canRemoveIdenticalCopies: true, files })))
     await mountSheet()
     await toReview()
     const checkbox = wrapper!.get<HTMLInputElement>('[data-testid="merge-remove-identical"]')

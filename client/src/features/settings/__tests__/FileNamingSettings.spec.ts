@@ -1,9 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { ref } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Library } from '@bookorbit/types'
 import { i18n } from '@/i18n'
 import FileNamingSettings from '../FileNamingSettings.vue'
+import { provideLibrarySettingsMode } from '../composables/useLibrarySettingsMode'
 
 const { apiMock, toastSuccess, toastError, hasPermission } = vi.hoisted(() => ({
   apiMock: vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(),
@@ -14,7 +15,8 @@ const { apiMock, toastSuccess, toastError, hasPermission } = vi.hoisted(() => ({
 
 const libraries = ref<Library[]>([])
 
-vi.mock('@/lib/api', () => ({ api: apiMock }))
+vi.mock('@/lib/api', () => ({ api: apiMock, setOnAuthFailure: vi.fn<(callback: () => void) => void>() }))
+vi.mock('@/features/auth/composables/useAuth', () => ({ useAuth: () => ({ user: ref({ id: 1, isSuperuser: true }) }) }))
 vi.mock('vue-sonner', () => ({ toast: { success: toastSuccess, error: toastError } }))
 vi.mock('@/features/library/composables/useLibraries', () => ({
   useLibraries: () => ({ libraries, fetchLibraries: vi.fn<() => Promise<void>>().mockResolvedValue(undefined) }),
@@ -46,15 +48,30 @@ vi.mock('../file-naming/components/PatternExamplesSheet.vue', () => ({
 }))
 
 function makeLibrary(overrides: Partial<Library> = {}): Library {
-  return { id: 7, name: 'Fiction', organizationMode: 'book_per_file', fileNamingPattern: null, fileRenameEnabled: false, ...overrides } as Library
+  return {
+    id: 7,
+    name: 'Fiction',
+    accessLevel: 'owner',
+    organizationMode: 'book_per_file',
+    fileNamingPattern: null,
+    fileRenameEnabled: false,
+    ...overrides,
+  } as Library
 }
 
 const ok = (body: object): Response =>
   ({ ok: true, status: 200, json: vi.fn<() => Promise<unknown>>().mockResolvedValue(body) }) as unknown as Response
 
-async function mountPage() {
-  const wrapper = mount(FileNamingSettings, {
-    props: { embedded: true },
+// Library overrides list only owned libraries; Bulk Rename and the instance-wide toggle need Administrator Mode.
+async function mountPage({ administrator = false } = {}) {
+  const Host = defineComponent({
+    setup() {
+      const mode = provideLibrarySettingsMode(ref(true))
+      if (administrator) mode.toggleAdministratorMode()
+      return () => h(FileNamingSettings, { embedded: true })
+    },
+  })
+  const wrapper = mount(Host, {
     global: { stubs: { RouterLink: { template: '<a data-testid="bulk-rename"><slot /></a>' } } },
   })
   await flushPromises()
@@ -268,26 +285,43 @@ describe('FileNamingSettings', () => {
 
   it('names the libraries that rename files to this pattern, and links to Bulk Rename for those allowed to run it', async () => {
     libraries.value = [makeLibrary({ fileRenameEnabled: true }), makeLibrary({ id: 9, name: 'PDFs' })]
-    const wrapper = await mountPage()
+    const wrapper = await mountPage({ administrator: true })
 
     expect(wrapper.text()).toContain("the next time a book's details are saved: Fiction.")
     expect(wrapper.find('[data-testid="bulk-rename"]').exists()).toBe(true)
 
+    const personal = await mountPage()
+    expect(personal.find('[data-testid="bulk-rename"]').exists()).toBe(false)
+
     hasPermission.mockReturnValue(false)
-    const restricted = await mountPage()
+    const restricted = await mountPage({ administrator: true })
     expect(restricted.find('[data-testid="bulk-rename"]').exists()).toBe(false)
   })
 
   it('saves the cross-platform toggle immediately without a separate save button', async () => {
-    const wrapper = await mountPage()
+    const wrapper = await mountPage({ administrator: true })
 
     await wrapper.find('button[role="switch"]').trigger('click')
     await flushPromises()
 
     expect(apiMock).toHaveBeenCalledWith(
-      '/api/v1/app-settings/cross-platform-path-sanitization',
+      '/api/v1/app-settings/cross-platform-path-sanitization?scope=admin',
       expect.objectContaining({ method: 'PUT', body: JSON.stringify({ enabled: false }) }),
     )
+  })
+
+  it('offers the instance-wide cross-platform toggle only in Administrator Mode', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.find('button[role="switch"]').exists()).toBe(false)
+  })
+
+  it('lists overrides only for libraries the user owns', async () => {
+    libraries.value = [makeLibrary(), makeLibrary({ id: 8, name: 'Shared', accessLevel: 'editor' })]
+    const wrapper = await mountPage()
+
+    expect(railButton(wrapper, 'Fiction')).toBeDefined()
+    expect(railButton(wrapper, 'Shared')).toBeUndefined()
   })
 
   it('still lists the global defaults when no libraries are configured', async () => {

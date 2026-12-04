@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, shallowMount } from '@vue/test-utils'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import type { BookDetail, LinkedBookSummary } from '@bookorbit/types'
 import { i18n } from '@/i18n'
 
@@ -19,9 +19,9 @@ vi.mock('vue-router', async (importOriginal) => {
 })
 
 vi.mock('@/lib/api', () => ({ api: mocks.api, setOnAuthFailure: vi.fn<(callback: () => void) => void>() }))
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: mocks.hasPermission, isSuperuser: ref(false), isDemoRestrictedAccount: ref(false) }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule((name) => mocks.hasPermission(name)),
+)
 vi.mock('@/features/library/composables/useLibraries', async () => {
   const { ref: vueRef } = await import('vue')
   mocks.libraries = vueRef([{ id: 3, accessLevel: 'editor' }])
