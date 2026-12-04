@@ -8,7 +8,9 @@ import { djvuBundleFixture, djvuPageFixture } from '../../../../test/e2e/djvu-fi
 import { djvuConfig, storageConfig } from '../../../config/config';
 import type { RequestUser } from '../../../common/types/request-user';
 import { BookService } from '../../book/book.service';
+import { LibraryScopeService } from '../../../common/library-scope/library-scope.service';
 import { PathPolicyService } from '../../path/path-policy.service';
+import { PathRepository } from '../../path/path.repository';
 import { DjvuProcess } from '../../djvu/djvu-process';
 import { DjvuDocumentService } from '../../djvu/djvu-document.service';
 import { DjvuService } from './djvu.service';
@@ -41,6 +43,8 @@ describe('DjVu reader service', () => {
         DjvuService,
         DjvuDocumentService,
         PathPolicyService,
+        { provide: PathRepository, useValue: {} },
+        { provide: LibraryScopeService, useValue: {} },
         { provide: BookService, useValue: { verifyFileAccess: access } },
         { provide: DjvuProcess, useValue: { run, onModuleDestroy: vi.fn() } },
         { provide: djvuConfig.KEY, useValue: config },
