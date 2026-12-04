@@ -181,9 +181,14 @@ describe('AppSettingsService', () => {
       await service.setMetadataScoreWeights({ ...DEFAULT_METADATA_SCORE_WEIGHTS, [field]: 2 });
       await expect(service.getMetadataScoreWeights()).resolves.toMatchObject({ [field]: 2 });
 
+      // The generic setting route refuses this library-scoped key, so the other instance writer is setValue.
+      await expect(service.update('metadata_score_weights', JSON.stringify({ [field]: 3 }))).rejects.toThrow(
+        'Use the scoped library settings endpoints',
+      );
+      expect(repo.updateByKey).not.toHaveBeenCalled();
+
       repo.findByKey.mockResolvedValue(stored(3));
-      repo.updateByKey.mockResolvedValue({ key: 'metadata_score_weights', value: '{}' } as never);
-      await service.update('metadata_score_weights', JSON.stringify({ [field]: 3 }));
+      await service.setValue('metadata_score_weights', JSON.stringify({ [field]: 3 }));
       await expect(service.getMetadataScoreWeights()).resolves.toMatchObject({ [field]: 3 });
     });
 

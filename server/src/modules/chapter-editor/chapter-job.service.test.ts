@@ -1,4 +1,4 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Permission, BOOK_CHAPTERS_ERROR_CODES } from '@bookorbit/types';
 import { appConfig } from '../../config/config';
@@ -24,7 +24,15 @@ async function setup() {
     finish: vi.fn().mockResolvedValue(undefined),
   };
   const editor = { readEmbedded: vi.fn().mockResolvedValue({ chapters: [] }), revert: vi.fn(), writeToFiles: vi.fn() };
-  const books = { verifyBookAccess: vi.fn().mockResolvedValue(undefined) };
+  // The library grant decides edit rights now; a user without the permission is refused by the per-book check.
+  const books = {
+    verifyBookAccess: vi.fn().mockResolvedValue(undefined),
+    verifyBookPermission: vi
+      .fn()
+      .mockImplementation((_bookId: number, current: RequestUser, permission: Permission) =>
+        current.permissions.includes(permission) ? Promise.resolve() : Promise.reject(new ForbiddenException()),
+      ),
+  };
   const users = { findByIdWithPermissions: vi.fn().mockResolvedValue(user) };
   const changes = { notify: vi.fn() };
   const module = await Test.createTestingModule({
@@ -56,9 +64,10 @@ describe('ChapterJobService', () => {
   it.each([null, { ...user, active: false }, { ...user, permissions: [] }])(
     'rejects an execution when the initiating user no longer has permission: %s',
     async (current) => {
-      const { service, repo, editor, users } = await setup();
+      const { service, repo, editor, users, books } = await setup();
       users.findByIdWithPermissions.mockResolvedValue(current);
       await service.tick();
+      if (current?.active) expect(books.verifyBookPermission).toHaveBeenCalledWith(9, current, Permission.LibraryEditMetadata);
       expect(editor.readEmbedded).not.toHaveBeenCalled();
       expect(repo.finish).toHaveBeenCalledWith('job', undefined, 'book_chapters_operation_failed');
     },

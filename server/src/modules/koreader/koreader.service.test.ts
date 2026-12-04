@@ -12,7 +12,10 @@ vi.mock('bcryptjs', () => ({
   compare: bcryptCompareMock,
 }));
 
-vi.mock('crypto', () => ({
+// Keep the real module apart from createHash: other services this file imports
+// (e.g. provider-config) derive keys with randomBytes at module load.
+vi.mock('crypto', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('crypto')>()),
   createHash: createHashMock,
 }));
 

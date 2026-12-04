@@ -164,7 +164,7 @@ describe('BookDockController', () => {
 
     await controller.upload(MOCK_USER, req, 10);
 
-    expect(libraryDocks.resolveUploadDock).toHaveBeenCalledWith(MOCK_USER, 10, 'book.epub');
+    expect(libraryDocks.resolveUploadDock).toHaveBeenCalledWith(MOCK_USER, 10, 'book.epub', undefined);
     expect(ingestService.ingestUpload).toHaveBeenCalledWith('book.epub', expect.any(Readable), MOCK_USER.id, dock);
   });
 
@@ -403,11 +403,10 @@ describe('BookDockController', () => {
   });
 
   it('requires upload permission for finalization and management permission for global controls', () => {
-    const finalizationPermissions = [Permission.BookDockAccess, Permission.LibraryUpload];
-
-    expect(Reflect.getMetadata(PERMISSION_KEY, BookDockController.prototype.previewFinalize)).toEqual(finalizationPermissions);
-    expect(Reflect.getMetadata(PERMISSION_KEY, BookDockController.prototype.discardFinalizeDuplicates)).toEqual(finalizationPermissions);
-    expect(Reflect.getMetadata(PERMISSION_KEY, BookDockController.prototype.finalize)).toEqual(finalizationPermissions);
+    // Upload is a per-library grant, so finalization checks LibraryUpload on each destination library in the service.
+    expect(Reflect.getMetadata(PERMISSION_KEY, BookDockController.prototype.previewFinalize)).toBe(Permission.BookDockAccess);
+    expect(Reflect.getMetadata(PERMISSION_KEY, BookDockController.prototype.discardFinalizeDuplicates)).toBe(Permission.BookDockAccess);
+    expect(Reflect.getMetadata(PERMISSION_KEY, BookDockController.prototype.finalize)).toBe(Permission.BookDockAccess);
     expect(Reflect.getMetadata(PERMISSION_KEY, BookDockController.prototype.pause)).toBe(Permission.ManageBookDock);
     expect(Reflect.getMetadata(PERMISSION_KEY, BookDockController.prototype.resume)).toBe(Permission.ManageBookDock);
     expect(Reflect.getMetadata(PERMISSION_KEY, BookDockController.prototype.rescan)).toBe(Permission.ManageBookDock);

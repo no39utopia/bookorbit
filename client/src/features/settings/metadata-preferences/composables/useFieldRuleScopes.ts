@@ -1,5 +1,4 @@
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { ALL_METADATA_FIELDS } from '@bookorbit/types'
 import type { FieldPreference, FieldPreferenceOverrides, MetadataField, MetadataFetchPreferences, MetadataProviderKey } from '@bookorbit/types'
 import { useLibraries } from '@/features/library/composables/useLibraries'
@@ -48,7 +47,6 @@ function draftKey(id: FieldRuleScopeId): string {
  * a library's rules are only fetched the first time its tab is opened.
  */
 export function useFieldRuleScopes() {
-  const { t } = useI18n()
   const { libraries, fetchLibraries } = useLibraries()
   const prefs = useMetadataPreferences()
   const administratorMode = useLibrarySettingsMode()

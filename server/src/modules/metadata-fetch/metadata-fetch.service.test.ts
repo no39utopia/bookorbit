@@ -804,7 +804,7 @@ describe('MetadataFetchService', () => {
     expect(scopeRepo.findGrantedLevel).toHaveBeenCalledWith(5, 7);
   });
 
-  it('bypasses library access checks for superusers', async () => {
+  it('holds superusers to their library grants like everyone else', async () => {
     metadataFetchRepository.findStoredProviderIdsRow.mockResolvedValue({
       libraryId: 9,
       googleBooksId: null,
@@ -821,23 +821,10 @@ describe('MetadataFetchService', () => {
       lubimyczytacId: null,
       aladinId: null,
     });
+    scopeRepo.findGrantedLevel.mockResolvedValue(null);
 
-    await expect(service.getStoredProviderIds(99, makeUser({ isSuperuser: true }))).resolves.toEqual({
-      [MetadataProviderKey.GOOGLE]: undefined,
-      [MetadataProviderKey.GOODREADS]: undefined,
-      [MetadataProviderKey.AMAZON]: undefined,
-      [MetadataProviderKey.HARDCOVER]: undefined,
-      [MetadataProviderKey.OPEN_LIBRARY]: undefined,
-      [MetadataProviderKey.ITUNES]: undefined,
-      [MetadataProviderKey.AUDIBLE]: undefined,
-      [MetadataProviderKey.LIBROFM]: undefined,
-      [MetadataProviderKey.KOBO]: undefined,
-      [MetadataProviderKey.COMICVINE]: undefined,
-      [MetadataProviderKey.RANOBEDB]: undefined,
-      [MetadataProviderKey.LUBIMYCZYTAC]: undefined,
-      [MetadataProviderKey.ALADIN]: undefined,
-    });
-    expect(scopeRepo.findGrantedLevel).not.toHaveBeenCalled();
+    await expect(service.getStoredProviderIds(99, makeUser({ id: 3, isSuperuser: true }))).rejects.toBeInstanceOf(ForbiddenException);
+    expect(scopeRepo.findGrantedLevel).toHaveBeenCalledWith(3, 9);
   });
 
   it('throws NotFoundException when the target book does not exist', async () => {

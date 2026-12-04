@@ -1,4 +1,5 @@
 import { ForbiddenException, Logger } from '@nestjs/common';
+import { Permission } from '@bookorbit/types';
 
 import type { RequestUser } from '../../common/types/request-user';
 import { BookLinkService } from './book-link.service';
@@ -119,8 +120,8 @@ describe('BookLinkService main edition', () => {
     const { service, repository, bookService } = makeService();
     repository.findMemberships.mockResolvedValue([{ bookId: 6, groupId: 40, leadBookId: 5 }]);
     repository.findMemberIds.mockResolvedValue([5, 6, 7]);
-    bookService.verifyBookAccess.mockImplementation((bookId: number) =>
-      bookId === 7 ? Promise.reject(new ForbiddenException('Insufficient library access level')) : Promise.resolve(),
+    bookService.verifyBookPermission.mockImplementation((bookId: number) =>
+      bookId === 7 ? Promise.reject(new ForbiddenException('Missing permission')) : Promise.resolve(),
     );
 
     await expect(service.setLead(40, { leadBookId: 6 }, USER)).rejects.toMatchObject({
@@ -136,7 +137,7 @@ describe('BookLinkService main edition', () => {
 
     await service.setLead(40, { leadBookId: 6 }, USER);
 
-    expect(bookService.verifyBookAccess).toHaveBeenCalledWith(5, USER, 'editor');
+    expect(bookService.verifyBookPermission).toHaveBeenCalledWith(5, USER, Permission.LibraryEditMetadata);
     expect(repository.setLead).toHaveBeenCalledWith({}, 40, 6);
   });
 });
