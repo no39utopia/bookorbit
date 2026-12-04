@@ -23,9 +23,9 @@ vi.mock('vue-sonner', () => ({ toast: mocks.toast }))
 
 const libraries = ref<Library[]>([])
 vi.mock('@/features/library/composables/useLibraries', () => ({ useLibraries: () => ({ libraries }) }))
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: () => true, isSuperuser: ref(false) }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule(() => true),
+)
 
 const stubs = {
   Sheet: { props: ['open'], template: '<div v-if="open"><slot /></div>' },

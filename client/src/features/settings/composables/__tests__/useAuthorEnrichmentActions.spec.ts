@@ -5,7 +5,7 @@ const apiMock = vi.hoisted(() =>
   vi.fn<(input: string, init?: RequestInit) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>>(),
 )
 
-vi.mock('@/lib/api', () => ({ api: apiMock }))
+vi.mock('@/lib/api', () => ({ api: apiMock, setOnAuthFailure: vi.fn<(callback: () => void) => void>() }))
 
 describe('useAuthorEnrichmentActions backfill', () => {
   beforeEach(() => {
