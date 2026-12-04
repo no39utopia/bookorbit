@@ -1,0 +1,22 @@
+[Unit]
+Description=BookOrbit encrypted backup operation (%i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=bookorbit-backup
+Group=bookorbit-backup
+UMask=0077
+StateDirectory=bookorbit-backup
+StateDirectoryMode=0700
+CacheDirectory=bookorbit-backup
+CacheDirectoryMode=0700
+Environment=RESTIC_CACHE_DIR=/var/cache/bookorbit-backup
+ExecStart=/opt/bookorbit-backup/bookorbit-backup %i /etc/bookorbit-backup/config
+TimeoutStartSec=8h
+TimeoutStopSec=2min
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes

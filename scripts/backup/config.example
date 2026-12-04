@@ -1,0 +1,27 @@
+# Trusted Bash configuration. Install as mode 0600. Keep real values outside Git.
+WORK_DIR=/var/lib/bookorbit-backup
+BACKUP_HOST=bookorbit-private
+RESTIC_REPOSITORY=rclone:bookorbit-backup:REPLACE-WITH-DEDICATED-FOLDER
+RESTIC_PASSWORD_FILE=/var/lib/bookorbit-backup/credentials/restic-password
+RCLONE_CONFIG=/var/lib/bookorbit-backup/credentials/rclone.conf
+
+COMPOSE_PROJECT=REPLACE-WITH-DEPLOYMENT-PROJECT
+COMPOSE=(docker compose --project-name "$COMPOSE_PROJECT" -f /opt/bookorbit/docker-compose.yml)
+APP_SERVICE=app
+DB_SERVICE=postgres
+DB_USER=bookorbit
+DB_NAME=bookorbit
+# List every persistent destination mounted in the app. Confirm against docker inspect.
+MEDIA_ROOTS=(/books /data)
+# Reviewed non-secret reconstruction files only. Never include .env or any credential file.
+CONFIG_FILES=(/opt/bookorbit-backup/restore-compose.yml /opt/bookorbit-backup/storage-map.txt)
+
+# Available staging space must cover the full uncompressed on-disk capture.
+STAGE_MIN_GIB=100
+DRIVE_RESERVE_GIB=30
+RESTART_HEALTH_SECONDS=300
+CHECK_SUBSET=5%
+KEEP_DAILY=7
+KEEP_WEEKLY=4
+KEEP_MONTHLY=3
+APPLY_RETENTION=0
