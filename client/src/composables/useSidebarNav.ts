@@ -130,8 +130,10 @@ const GENRE_ROUTE_NAMES = new Set(['genres', 'genre-detail', 'tags', 'tag-detail
 
 /** Building story guides shows jobs only while the server builds them; every other Jobs permission always does. */
 function canSeeJobs(context: NavContext): boolean {
-  if (context.storyGuidesBuilding === true || context.ownsLibrary) return true
-  return JOBS_VIEW_PERMISSIONS.some((name) => name !== Permission.LibraryGenerateStoryGuide && context.hasPermission(name))
+  if (context.ownsLibrary) return true
+  return JOBS_VIEW_PERMISSIONS.some(
+    (name) => context.hasPermission(name) && (name !== Permission.LibraryGenerateStoryGuide || context.storyGuidesBuilding === true),
+  )
 }
 
 /** Browse badges stay out of the row until the counts have loaded and there is something to count. */
