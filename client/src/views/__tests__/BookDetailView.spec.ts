@@ -72,9 +72,9 @@ vi.mock('@/composables/usePageTitle', () => ({
   usePageTitle: () => undefined,
 }))
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: () => true, isSuperuser: { value: false } }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule(() => true),
+)
 
 vi.mock('@/features/library/composables/useLibraries', async () => {
   const { ref } = await import('vue')

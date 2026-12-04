@@ -1,5 +1,5 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { ChapterHealthBook, ChapterHealthSummary, ChapterLookupQueueState } from '@bookorbit/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,9 +12,9 @@ const libraries = ref([
 ])
 const fetchLibraries = vi.fn<() => Promise<void>>()
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: (name: string) => permissions.value.includes(name), isSuperuser: computed(() => false) }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule((name) => permissions.value.includes(name)),
+)
 
 vi.mock('@/features/library/composables/useLibraries', () => ({
   useLibraries: () => ({ libraries, fetchLibraries }),

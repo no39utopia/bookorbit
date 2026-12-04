@@ -39,9 +39,9 @@ vi.mock('@/features/library/composables/useLibraries', () => ({
   }),
 }))
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: mocks.hasPermission, isSuperuser: { value: false }, isDemoRestrictedAccount: { value: false } }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule((name) => mocks.hasPermission(name)),
+)
 
 vi.mock('@/features/auth/composables/useAuth', () => ({
   useAuth: () => ({ user: mocks.user }),
