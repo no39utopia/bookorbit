@@ -12,7 +12,7 @@ BookOrbit resolves settings in this order where applicable.
 2. The personal default of its configured owner.
 3. The instance default.
 
-For a new library, BookOrbit records the creator as its configuration owner. Migration 0162 records the existing owner for legacy libraries with exactly one owner. Legacy libraries with zero or multiple owners use instance defaults. Adding another owner leaves the original configuration scope in place. If the configured owner’s owner grant is removed or the account is deleted, the library falls back to instance defaults. Deactivation preserves the binding and owner grant. BookOrbit does not automatically select a replacement configuration owner.
+For a new library, BookOrbit records the creator as its configuration owner. Migration 0179 records the existing owner for legacy libraries with exactly one owner. Legacy libraries with zero or multiple owners use instance defaults. Adding another owner leaves the original configuration scope in place. If the configured owner’s owner grant is removed or the account is deleted, the library falls back to instance defaults. Deactivation preserves the binding and owner grant. BookOrbit does not automatically select a replacement configuration owner.
 
 Interactive metadata operations associated with a book and background enrichment associated with a library both use the library’s configuration scope. An interactive provider search without a book uses the authenticated account’s settings. An unattended job without a library uses instance defaults.
 
@@ -30,10 +30,13 @@ Personal mode supports scanning owned libraries and adjusting their automatic me
 
 ## Upgrading an earlier custom build
 
-Use BookOrbit's migration runner during an upgrade. It recognizes the exact original fork 0145
-ledger entry, checks the shared migration base and configuration-owner foreign key, then allows
-the pending upstream migrations to run. Migration 0162 preserves existing bindings, including
-unbound libraries. The runner reports an error if the old entry and schema disagree.
+Use BookOrbit's migration runner during an upgrade. It recognizes two earlier ledger entries for
+the configuration-owner column: the original fork's 0145 and the 2026-11-21 reconciled build's 0162
+(a number upstream later used for book editions). For either, it checks the exact hash and
+timestamp, the shared migration base where relevant, and the configuration-owner foreign key, then
+removes that one entry so the pending upstream migrations run. Migration 0179 then finds the column
+already present and preserves existing bindings, including unbound libraries. The runner reports an
+error if an old entry and the schema disagree.
 
 ## Headed Chrome walkthrough
 
