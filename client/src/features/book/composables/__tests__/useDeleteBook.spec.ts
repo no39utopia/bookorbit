@@ -22,9 +22,9 @@ vi.mock('@/features/library/composables/useLibraries', () => ({
     ]),
   }),
 }))
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({ hasPermission: () => true, isSuperuser: ref(false) }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule(() => true),
+)
 
 function json(body: unknown, status = 200): Response {
   return { ok: status < 300, status, json: async () => body } as unknown as Response

@@ -135,8 +135,9 @@ describe('SettingsNav', () => {
   })
 
   describe('library section', () => {
-    it('hides libraries without manage_libraries', () => {
-      expect(itemLabels(mountNav({ perms: ['manage_metadata_config'] }))).not.toContain('Libraries')
+    // Libraries lists the libraries the account can access, so it needs no instance permission.
+    it('shows libraries to an account without manage_libraries', () => {
+      expect(itemLabels(mountNav())).toContain('Libraries')
     })
 
     it('shows libraries with manage_libraries', () => {
@@ -161,10 +162,10 @@ describe('SettingsNav', () => {
       expect(childLabels(mountNav({ perms: ['manage_libraries'], routeName: 'settings-metadata-custom-fields' }))).toContain('Custom Fields')
     })
 
-    it('shows personal reminders without exposing administrative metadata pages', () => {
+    it('shows personal metadata settings without exposing administrative metadata pages', () => {
       const wrapper = mountNav({ routeName: 'settings-metadata-reminders' })
       expect(itemLabels(wrapper)).toContain('Metadata')
-      expect(childLabels(wrapper)).toEqual(['Missing-field reminders'])
+      expect(childLabels(wrapper)).toEqual(['Providers', 'Field Rules', 'Books', 'Genre Blocklist', 'Missing-field reminders'])
     })
 
     it('places personal reminders last after the genre blocklist', () => {

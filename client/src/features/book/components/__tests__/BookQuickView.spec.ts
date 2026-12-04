@@ -38,16 +38,13 @@ vi.mock('@/features/library/composables/useLibraries', () => ({
   }),
 }))
 
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({
-    isSuperuser: { value: false },
-    hasPermission: (name: string) => {
-      if (name === 'library_delete_books') return permissionState.canDelete
-      if (name === 'library_edit_metadata') return permissionState.canEditMetadata
-      return true
-    },
+vi.mock('@/features/auth/composables/usePermissions', async () =>
+  (await import('@/features/auth/test/permissions')).fakePermissionsModule((name) => {
+    if (name === 'library_delete_books') return permissionState.canDelete
+    if (name === 'library_edit_metadata') return permissionState.canEditMetadata
+    return true
   }),
-}))
+)
 
 vi.mock('@/features/book/composables/useBookDetail', () => ({
   useBookDetail: () => ({
