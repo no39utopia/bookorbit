@@ -59,7 +59,17 @@ describe('visibleSettingsNav', () => {
   it('drops groups with no reachable destination', () => {
     expect(visibleSettingsNav(NOBODY).map((group) => group.id)).toEqual(['you', 'library'])
     const library = visibleSettingsNav(NOBODY).find((group) => group.id === 'library')
-    expect(library?.items.flatMap((item) => item.children?.map((child) => child.id) ?? [item.id])).toEqual(['metadata-reminders'])
+    // Personal library settings are open to every account; instance-only pages stay behind their permissions.
+    expect(library?.items.flatMap((item) => item.children?.map((child) => child.id) ?? [item.id])).toEqual([
+      'libraries',
+      'metadata-providers',
+      'metadata-field-rules',
+      'metadata-auto-fetch',
+      'metadata-genre-blocklist',
+      'metadata-reminders',
+      'file-naming',
+      'maintenance',
+    ])
   })
 
   it('keeps every group for a superuser', () => {
@@ -98,14 +108,20 @@ describe('visibleSettingsNav', () => {
     expect(superuserDemo?.items.map((item) => item.id)).not.toContain('notifications')
   })
 
-  it('only exposes the metadata pages the permission allows', () => {
-    const library = visibleSettingsNav({ ...NOBODY, permissions: ['manage_libraries'] }).find((group) => group.id === 'library')
-    const ids = library?.items.map((item) => item.id) ?? []
-    const metadataChildren = library?.items.find((item) => item.id === 'metadata')?.children?.map((child) => child.id) ?? []
+  it('only exposes the instance metadata pages the permission allows', () => {
+    const metadataChildren = (context: SettingsNavContext) =>
+      visibleSettingsNav(context)
+        .find((group) => group.id === 'library')
+        ?.items.find((item) => item.id === 'metadata')
+        ?.children?.map((child) => child.id) ?? []
+    const librarian = metadataChildren({ ...NOBODY, permissions: ['manage_libraries'] })
 
-    expect(ids).toContain('libraries')
-    expect(metadataChildren).toContain('metadata-custom-fields')
-    expect(metadataChildren).not.toContain('metadata-providers')
+    expect(metadataChildren(NOBODY)).not.toContain('metadata-custom-fields')
+    expect(librarian).toContain('metadata-custom-fields')
+    for (const instancePage of ['metadata-score', 'metadata-authors', 'metadata-search-cache']) {
+      expect(librarian).not.toContain(instancePage)
+      expect(metadataChildren({ ...NOBODY, permissions: ['manage_metadata_config'] })).toContain(instancePage)
+    }
   })
 
   it('drops a grouping row once every child behind it is hidden', () => {
