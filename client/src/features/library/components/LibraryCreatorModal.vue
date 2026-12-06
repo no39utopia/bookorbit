@@ -43,7 +43,7 @@ import { api } from '@/lib/api'
 import { useLibraryAddedAt } from '../composables/useLibraryAddedAt'
 import { useRegexMetadataReapply } from '../composables/useRegexMetadataReapply'
 import { LIBRARY_ACCESS_KEY, useLibraryAccess } from '../composables/useLibraryAccess'
-import { useLibraryCreator, type LibraryCreatorSectionId } from '../composables/useLibraryCreator'
+import { responseError, useLibraryCreator, type LibraryCreatorSectionId } from '../composables/useLibraryCreator'
 import { writtenKindCount } from '../utils/library-summary'
 import LibraryCreatorAccess from './LibraryCreatorAccess.vue'
 import LibraryCreatorDetails from './LibraryCreatorDetails.vue'
@@ -690,7 +690,8 @@ function toggleAdministratorMode() {
     else void initialize()
   } else {
     managementIntent.value = true
-    void access.load()
+    if (initializationFailed.value) void initialize()
+    else void access.load()
   }
 }
 function toggleAdministrativeStorage() {
@@ -710,18 +711,29 @@ async function initialize() {
   await refreshCapabilities()
   if (props.library) {
     await refreshLibraries()
+    let failure: string | null = null
     try {
-      const response = await api(`/api/v1/libraries/${props.library.id}`)
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      // A library the superuser holds no role on is readable only through the administrator settings route.
+      const response = await api(
+        isSuperuser.value && administrativeManagement.value
+          ? `/api/v1/libraries/${props.library.id}/settings?scope=admin`
+          : `/api/v1/libraries/${props.library.id}`,
+      )
+      if (!response.ok) {
+        failure = await responseError(response, t('library.creator.errors.connection'))
+        throw new Error(`HTTP ${response.status}`)
+      }
       creator.initEdit(await response.json())
     } catch {
       mode.value = 'edit'
       editingLibraryId.value = props.library.id
       initializationFailed.value = true
       initializationWarning.value = true
-      error.value = t('library.creator.errors.connection')
+      error.value = failure ?? t('library.creator.errors.connection')
       return
     }
+    initializationFailed.value = false
+    initializationWarning.value = false
     void creator.loadStats()
     if (canManage.value) void access.load()
     return
