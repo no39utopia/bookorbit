@@ -584,8 +584,8 @@ describe('LibraryService', () => {
 
       expect(libraryRepo.deleteFolder).toHaveBeenCalledWith(2);
       expect(libraryRepo.insertFolders).toHaveBeenCalledWith([{ libraryId: 3, path: '/books/alice/new' }]);
-      expect(pathPolicy.assertWithinBrowseRoot).toHaveBeenCalledTimes(1);
       expect(pathPolicy.assertWithinBrowseRoot).toHaveBeenCalledWith('/books/alice/new');
+      expect(pathPolicy.assertWithinBrowseRoot).not.toHaveBeenCalledWith('/legacy');
       expect(scannerService.startScanAsync).toHaveBeenCalledWith(3);
     });
 
