@@ -326,7 +326,13 @@ export class LibraryService {
     const administrativeFolders = dto.folders !== undefined && request.scope === 'admin';
     if (dto.folders !== undefined) {
       if (administrativeFolders) await this.pathPolicy.access(request);
-      else await this.libraryScope.assertLevel(request.user, id, 'owner');
+      else {
+        await this.libraryScope.assertLevel(request.user, id, 'owner');
+        // Refuse a folder the owner may not use before waiting on the library's running operations.
+        const current = (await this.libraryRepo.findFoldersByLibrary(id)).map((folder) => folder.path);
+        const incoming = [...new Set(dto.folders)];
+        if (!samePaths(incoming, current)) await this.validateFolderChange(incoming, current, request);
+      }
     }
     // Path writers resolve their library from the folder list: hold it while folders, the file mode or the watcher change.
     using roots =
