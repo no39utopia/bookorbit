@@ -563,6 +563,64 @@ describe('LibraryService', () => {
     expect(fileWatcherService.stopWatcher).toHaveBeenCalledWith(3);
   });
 
+  describe('owner folder changes', () => {
+    const OWNER_REQUEST = { user: { id: 7, username: 'alice', isSuperuser: false, active: true, permissions: [] } } as any;
+
+    beforeEach(() => {
+      scopeRepo.findGrantedLevel.mockResolvedValue('owner');
+      libraryRepo.findById.mockResolvedValue([{ id: 3, name: 'Current', icon: 'BookOpen', watch: false }]);
+      libraryRepo.update.mockResolvedValue([{ id: 3, name: 'Current', watch: false }]);
+      libraryRepo.findFoldersByLibrary.mockResolvedValue([
+        { id: 1, path: '/legacy' },
+        { id: 2, path: '/books/alice/old' },
+      ]);
+      vi.mocked(lstat).mockResolvedValue({ isDirectory: () => true } as Awaited<ReturnType<typeof lstat>>);
+    });
+
+    it('lets an owner add and remove folders without administrator scope', async () => {
+      libraryRepo.insertFolders.mockResolvedValue([{ id: 4, path: '/books/alice/new' }]);
+
+      await service.update(3, { folders: ['/legacy', '/books/alice/new'] } as any, OWNER_REQUEST);
+
+      expect(libraryRepo.deleteFolder).toHaveBeenCalledWith(2);
+      expect(libraryRepo.insertFolders).toHaveBeenCalledWith([{ libraryId: 3, path: '/books/alice/new' }]);
+      expect(pathPolicy.assertWithinBrowseRoot).toHaveBeenCalledTimes(1);
+      expect(pathPolicy.assertWithinBrowseRoot).toHaveBeenCalledWith('/books/alice/new');
+      expect(scannerService.startScanAsync).toHaveBeenCalledWith(3);
+    });
+
+    it('refuses an added folder outside the owner storage before changing the library', async () => {
+      pathPolicy.assertWithinBrowseRoot.mockRejectedValue(new ForbiddenException('outside root'));
+
+      await expect(service.update(3, { folders: ['/legacy', '/elsewhere'] } as any, OWNER_REQUEST)).rejects.toBeInstanceOf(ForbiddenException);
+
+      expect(libraryRepo.update).not.toHaveBeenCalled();
+      expect(libraryRepo.insertFolders).not.toHaveBeenCalled();
+      expect(libraryRepo.deleteFolder).not.toHaveBeenCalled();
+    });
+
+    it('refuses an added folder that does not exist yet', async () => {
+      vi.mocked(lstat).mockResolvedValue(null as never);
+
+      await expect(service.update(3, { folders: ['/legacy', '/books/alice/missing'] } as any, OWNER_REQUEST)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(libraryRepo.insertFolders).not.toHaveBeenCalled();
+    });
+
+    it('refuses removing every folder', async () => {
+      await expect(service.update(3, { folders: [] } as any, OWNER_REQUEST)).rejects.toBeInstanceOf(BadRequestException);
+      expect(libraryRepo.deleteFolder).not.toHaveBeenCalled();
+    });
+
+    it('refuses folder changes from an editor', async () => {
+      scopeRepo.findGrantedLevel.mockResolvedValue('editor');
+
+      await expect(service.update(3, { folders: ['/books/alice/new'] } as any, OWNER_REQUEST)).rejects.toBeInstanceOf(ForbiddenException);
+      expect(libraryRepo.update).not.toHaveBeenCalled();
+    });
+  });
+
   describe('overlapping folders', () => {
     const others = [
       { libraryId: 7, path: '/media/books', libraryName: 'Books' },

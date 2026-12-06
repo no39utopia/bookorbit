@@ -113,8 +113,9 @@ const {
   refresh: refreshCapabilities,
 } = useLibraryCapabilities()
 const administrativeStorage = ref(false)
-provide(ADMINISTRATIVE_STORAGE, administrativeStorage)
-const canEnableAdministratorMode = computed(() => Boolean(props.library) && isSuperuser.value && !isDemoRestrictedAccount.value)
+const ownsLibrary = computed(() => libraries.value.some((library) => library.id === props.library?.id && library.accessLevel === 'owner'))
+// Owners manage their own library without Administrator Mode.
+const canEnableAdministratorMode = computed(() => Boolean(props.library) && isSuperuser.value && !isDemoRestrictedAccount.value && !ownsLibrary.value)
 const managementIntent = ref(props.administratorMode === true)
 const administrativeManagement = computed(
   () =>
@@ -128,7 +129,11 @@ const canManage = computed(
     !libraryLoading.value &&
     !libraryError.value &&
     !isDemoRestrictedAccount.value &&
-    (administrativeManagement.value || libraries.value.some((library) => library.id === props.library?.id && library.accessLevel === 'owner')),
+    (administrativeManagement.value || ownsLibrary.value),
+)
+provide(
+  ADMINISTRATIVE_STORAGE,
+  computed(() => (props.library ? administrativeManagement.value : administrativeStorage.value)),
 )
 const creator = useLibraryCreator()
 const { form, mode, editingLibraryId, loading, folderChecks, stats, error, validationErrors } = creator
@@ -159,6 +164,7 @@ const pendingLeave = ref<(() => void) | null>(null)
 const createdLibrary = ref<Library | null>(null)
 
 const creating = computed(() => mode.value === 'create')
+const foldersEditable = computed(() => !creating.value && (ownsLibrary.value || administrativeManagement.value))
 const isDirty = computed(() => !initializing.value && (initialFormSnapshot.value !== JSON.stringify(form) || access.pending.value.length > 0))
 const requiredSetupValid = computed(() => !validationErrors.value.details && !validationErrors.value.folders)
 const showActionsMenu = computed(() => Boolean(props.library) && !creating.value && !createdLibrary.value && canManage.value)
@@ -218,7 +224,8 @@ function summaryFor(id: LibraryCreatorSectionId): string {
         ? t('library.creator.summary.detailsSquare', { name: form.name })
         : t('library.creator.summary.detailsPortrait', { name: form.name })
     case 'folders':
-      if (form.folders.length === 0) return t(administrativeStorage.value ? 'library.creator.summary.needsFolder' : 'library.personal.defaultFolder')
+      if (form.folders.length === 0)
+        return t(creating.value && !administrativeStorage.value ? 'library.personal.defaultFolder' : 'library.creator.summary.needsFolder')
       if (checkedFileCount.value !== null)
         return t('library.creator.summary.foldersFiles', { folders: form.folders.length, files: checkedFileCount.value })
       if (stats.value) return t('library.creator.summary.foldersBooks', { folders: form.folders.length, books: stats.value.totalBooks })
@@ -270,7 +277,7 @@ interface SectionEntry {
 
 const sections = computed<SectionEntry[]>(() =>
   SECTION_IDS.filter((id) => !createdLibrary.value || id === 'access')
-    .filter((id) => id !== 'folders' || creating.value || administrativeStorage.value)
+    .filter((id) => id !== 'folders' || creating.value || foldersEditable.value)
     .filter(
       (id) =>
         id !== 'fileWrite' ||
@@ -329,7 +336,7 @@ const sectionProps = computed(() => ({
     libraryId: editingLibraryId.value,
     organizationMode: form.organizationMode,
     organizationModeLocked: !creating.value,
-    personalCreation: creating.value && !administrativeStorage.value,
+    personalCreation: creator.personal.value,
   },
   scanner: {
     organizationMode: form.organizationMode,
@@ -644,10 +651,11 @@ const sectionListeners = {
 }
 
 watch(
-  [administrativeStorage, administrativeManagement, creating],
+  [administrativeStorage, administrativeManagement, creating, foldersEditable],
   () => {
-    creator.personal.value = !administrativeStorage.value
+    creator.personal.value = creating.value ? !administrativeStorage.value : !administrativeManagement.value
     creator.administrative.value = administrativeStorage.value || (!creating.value && administrativeManagement.value)
+    creator.foldersEditable.value = foldersEditable.value
   },
   { immediate: true },
 )
@@ -904,7 +912,7 @@ onMounted(async () => {
           </button>
           <button v-if="capabilityError" type="button" class="underline" @click="refreshCapabilities">{{ t('library.personal.retry') }}</button>
           <button
-            v-if="canUseAdministrativeStorage && !createdLibrary && (creating || administrativeManagement)"
+            v-if="canUseAdministrativeStorage && !createdLibrary && creating"
             type="button"
             class="underline"
             @click="toggleAdministrativeStorage"

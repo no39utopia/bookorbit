@@ -384,7 +384,9 @@ const isNarrowed = computed(() => filterRuleCount.value > 0 || debouncedQuery.va
 const editingOwnedLibrary = ref(false)
 const administratorMode = ref(false)
 const assignedRole = computed(() => currentLibrary.value?.accessLevel)
-const canEnableAdministratorMode = computed(() => isSuperuser.value && !isDemoRestrictedAccount.value && assignedRole.value != null)
+const canEnableAdministratorMode = computed(
+  () => isSuperuser.value && !isDemoRestrictedAccount.value && assignedRole.value != null && assignedRole.value !== 'owner',
+)
 const canManageOwnedLibrary = computed(() => !isDemoRestrictedAccount.value && (assignedRole.value === 'owner' || administratorMode.value))
 function removedOwnedLibrary() {
   editingOwnedLibrary.value = false
