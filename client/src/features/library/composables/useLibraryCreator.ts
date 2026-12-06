@@ -75,6 +75,7 @@ export function useLibraryCreator() {
   const form = reactive(blankForm())
   const personal = ref(true)
   const administrative = ref(false)
+  const foldersEditable = ref(false)
   const mode = ref<'create' | 'edit'>('create')
   const editingLibraryId = ref<number | null>(null)
   const loading = ref(false)
@@ -98,7 +99,7 @@ export function useLibraryCreator() {
     const errors: Partial<Record<LibraryCreatorSectionId, string>> = {}
     if (!form.name.trim()) errors.details = t('library.creator.errors.nameRequired')
     else if (!form.icon?.trim()) errors.details = t('library.creator.errors.iconRequired')
-    if (!personal.value && form.folders.length === 0) errors.folders = t('library.creator.errors.folderRequired')
+    if ((!personal.value || mode.value === 'edit') && form.folders.length === 0) errors.folders = t('library.creator.errors.folderRequired')
     else {
       const overlap = folderOverlapError()
       if (overlap) errors.folders = overlap
@@ -291,7 +292,13 @@ export function useLibraryCreator() {
         folders: [...new Set(form.folders.map((path) => path.trim()))],
         formatPriority: withoutImplicitReadAlongFormatPriority(form.formatPriority),
       }
-      if ((mode.value === 'edit' && (personal.value || !administrative.value)) || (personal.value && payload.folders.length === 0))
+      // A folder change waits for running scans, so an edit leaves unchanged folders out.
+      const foldersUnchanged =
+        payload.folders.length === originalFolders.value.length && payload.folders.every((path) => originalFolders.value.includes(path))
+      if (
+        (mode.value === 'edit' && (!foldersEditable.value || foldersUnchanged)) ||
+        (mode.value === 'create' && personal.value && payload.folders.length === 0)
+      )
         delete (payload as Partial<typeof payload>).folders
       const suffix = administrative.value ? '?scope=admin' : ''
       const res =
@@ -323,6 +330,7 @@ export function useLibraryCreator() {
     form,
     personal,
     administrative,
+    foldersEditable,
     storedAddedAtSource,
     storedRegexMetadata,
     mode,
