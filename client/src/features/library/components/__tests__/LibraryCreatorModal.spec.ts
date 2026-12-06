@@ -268,6 +268,63 @@ describe('LibraryCreatorModal', () => {
     wrapper.unmount()
   })
 
+  describe('folders while editing', () => {
+    const notOwned = { id: 7, name: 'Shared', folders: [{ id: 1, path: '/srv/shared', createdAt: '2026-01-01T00:00:00.000Z' }] }
+    function patchCalls() {
+      return apiMock.mock.calls.filter((call) => call[1]?.method === 'PATCH')
+    }
+
+    it('lets an owner edit folders without offering Administrator Mode', async () => {
+      const library = makeLibrary({ accessLevel: 'owner' })
+      apiMock.mockImplementation(async (url) => jsonResponse(String(url).split('?')[0]!.endsWith('/libraries/9') ? library : null))
+      const wrapper = await mountCreator({ library, initialSection: 'folders' })
+
+      expect(navButton(wrapper, 'Folders').attributes('aria-current')).toBe('true')
+      expect(wrapper.text()).not.toContain('Enable Administrator Mode')
+      expect(wrapper.text()).not.toContain('Use administrative storage')
+      wrapper.getComponent(LibraryCreatorFolders).vm.$emit('update:folders', ['/books', '/comics'])
+      await wrapper.vm.$nextTick()
+      await footerButton(wrapper, 'Save changes').trigger('click')
+      await flushPromises()
+
+      const [url, init] = patchCalls()[0]!
+      expect(String(url)).toBe('/api/v1/libraries/9')
+      expect(JSON.parse(String(init!.body)).folders).toEqual(['/books', '/comics'])
+      wrapper.unmount()
+    })
+
+    it('leaves unchanged folders out of an owner save', async () => {
+      const library = makeLibrary({ accessLevel: 'owner' })
+      apiMock.mockImplementation(async (url) => jsonResponse(String(url).split('?')[0]!.endsWith('/libraries/9') ? library : null))
+      const wrapper = await mountCreator({ library })
+
+      wrapper.getComponent(LibraryCreatorDetails).vm.$emit('update:name', 'Epic Fantasy')
+      await wrapper.vm.$nextTick()
+      await footerButton(wrapper, 'Save changes').trigger('click')
+      await flushPromises()
+
+      expect(JSON.parse(String(patchCalls()[0]![1]!.body))).not.toHaveProperty('folders')
+      wrapper.unmount()
+    })
+
+    it('shows folders of a library the superuser does not own once Administrator Mode is on', async () => {
+      const full = makeLibrary(notOwned as Partial<Library>)
+      apiMock.mockImplementation(async (url) => jsonResponse(String(url).split('?')[0]!.endsWith('/libraries/7') ? full : null))
+      const wrapper = await mountCreator({ library: notOwned as unknown as Library })
+
+      expect(wrapper.findAll('nav button').some((button) => button.text().startsWith('Folders'))).toBe(false)
+      await wrapper
+        .findAll('button')
+        .find((button) => button.text().includes('Enable Administrator Mode'))!
+        .trigger('click')
+      await flushPromises()
+
+      expect(navButton(wrapper, 'Folders').exists()).toBe(true)
+      expect(wrapper.text()).not.toContain('Use administrative storage')
+      wrapper.unmount()
+    })
+  })
+
   it('opens on the section it was asked for', async () => {
     const library = makeLibrary()
     apiMock.mockImplementation(async (url) => jsonResponse(String(url).split('?')[0]!.endsWith('/libraries/9') ? library : null))
