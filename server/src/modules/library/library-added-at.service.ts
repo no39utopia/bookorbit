@@ -85,7 +85,7 @@ export class LibraryAddedAtService implements OnModuleDestroy {
   }
 
   async get(libraryId: number, user: RequestUser, scope?: string): Promise<AddedAtRecomputeJob | null> {
-    await this.assertAccess(libraryId, user);
+    if (!hasLibraryAdministratorIntent(user, scope)) await this.assertAccess(libraryId, user);
     this.prune();
     const entry = this.jobs.get(libraryId);
     if (!entry || (entry.userId !== user.id && !hasLibraryAdministratorIntent(user, scope))) return null;

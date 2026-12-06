@@ -350,7 +350,7 @@ export function useLibraryCreator() {
   }
 }
 
-async function responseError(response: Response, fallback: string): Promise<string> {
+export async function responseError(response: Response, fallback: string): Promise<string> {
   const body = await response.json().catch(() => null)
   if (body?.errorCode === 'LIBRARY_FOLDER_OVERLAP') return folderOverlapMessage(body.errorMeta ?? {})
   if (body?.errorCode === 'LIBRARY_FOLDER_OVERLAPS_BOOK_DOCK') return folderInDockMessage(body.errorMeta ?? {})

@@ -307,6 +307,38 @@ describe('LibraryCreatorModal', () => {
       wrapper.unmount()
     })
 
+    it('loads a library the superuser has no role on through the administrator route', async () => {
+      const full = makeLibrary(notOwned as Partial<Library>)
+      apiMock.mockImplementation(async (url) => {
+        const path = String(url)
+        if (path === '/api/v1/libraries/7') return jsonResponse({ message: 'No access to this library' }, 403)
+        return jsonResponse(path === '/api/v1/libraries/7/settings?scope=admin' ? full : null)
+      })
+      const wrapper = await mountCreator({ library: notOwned as unknown as Library, administratorMode: true })
+
+      expect(apiMock.mock.calls.some((call) => String(call[0]) === '/api/v1/libraries/7')).toBe(false)
+      expect(navButton(wrapper, 'Folders').exists()).toBe(true)
+      expect(wrapper.text()).not.toContain('Could not connect')
+      wrapper.unmount()
+    })
+
+    it('names the refusal instead of a connection problem when a library cannot be read', async () => {
+      apiMock.mockImplementation(async (url) =>
+        String(url) === '/api/v1/libraries/7' ? jsonResponse({ message: 'No access to this library' }, 403) : jsonResponse(null),
+      )
+      const wrapper = await mountCreator({ library: notOwned as unknown as Library })
+
+      expect(wrapper.text()).toContain('No access to this library')
+      expect(wrapper.text()).not.toContain('Could not connect')
+      await wrapper
+        .findAll('button')
+        .find((button) => button.text().includes('Enable Administrator Mode'))!
+        .trigger('click')
+      await flushPromises()
+      expect(apiMock.mock.calls.some((call) => String(call[0]) === '/api/v1/libraries/7/settings?scope=admin')).toBe(true)
+      wrapper.unmount()
+    })
+
     it('shows folders of a library the superuser does not own once Administrator Mode is on', async () => {
       const full = makeLibrary(notOwned as Partial<Library>)
       apiMock.mockImplementation(async (url) => jsonResponse(String(url).split('?')[0]!.endsWith('/libraries/7') ? full : null))
