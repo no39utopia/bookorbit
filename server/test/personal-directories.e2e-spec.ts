@@ -462,6 +462,54 @@ describe('personal directory HTTP authorization (PostgreSQL e2e)', () => {
     }
   }, 30_000);
 
+  it('lets an owner change folders inside their personal storage without administrator scope', async () => {
+    const actor = actors.bob;
+    const [first, second] = [join(actor.root, `owner-a-${randomUUID()}`), join(actor.root, `owner-b-${randomUUID()}`)];
+    await mkdir(first);
+    await mkdir(second);
+    const created = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/libraries/personal',
+      headers: authHeader(actor.accessToken),
+      payload: { name: `Owner folders ${randomUUID()}`, icon: 'BookOpen', folders: [first], watch: false },
+    });
+    expect(created.statusCode, created.body).toBe(201);
+    const id = created.json().id as number;
+    const patch = async (who: Actor, folders: string[]) => {
+      let response!: Awaited<ReturnType<typeof ctx.app.inject>>;
+      await vi.waitFor(
+        async () => {
+          response = await ctx.app.inject({
+            method: 'PATCH',
+            url: `/api/v1/libraries/${id}`,
+            headers: authHeader(who.accessToken),
+            payload: { folders },
+          });
+          expect(response.statusCode, response.body).not.toBe(409);
+        },
+        { timeout: 15_000 },
+      );
+      return response;
+    };
+    const paths = (response: Awaited<ReturnType<typeof ctx.app.inject>>) => response.json().folders.map((folder: { path: string }) => folder.path);
+
+    const added = await patch(actor, [first, second]);
+    expect(added.statusCode, added.body).toBe(200);
+    expect(paths(added)).toEqual([first, second]);
+    const removed = await patch(actor, [second]);
+    expect(removed.statusCode, removed.body).toBe(200);
+    expect(paths(removed)).toEqual([second]);
+    await expect(access(first)).resolves.toBeUndefined();
+
+    expect((await patch(actor, [second, join(actors.alice.root, 'Books')])).statusCode).toBe(403);
+    expect((await patch(actor, [second, join(actor.root, 'never-created')])).statusCode).toBe(400);
+    expect((await patch(actor, [])).statusCode).toBe(400);
+    await grantLibraryAccess(ctx, actors.alice.userId, id, 'editor');
+    expect((await patch(actors.alice, [second, first])).statusCode).toBe(403);
+    const [stored] = await ctx.db.select().from(schema.libraryFolders).where(eq(schema.libraryFolders.libraryId, id));
+    expect(stored?.path).toBe(second);
+  }, 60_000);
+
   it('rejects client-selected identity and foreign paths, and compensates duplicate/concurrent creation safely', async () => {
     const actor = actors.alice;
     const post = (payload: Record<string, unknown>) =>
