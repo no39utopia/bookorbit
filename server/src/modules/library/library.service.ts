@@ -333,7 +333,7 @@ export class LibraryService {
       dto.folders !== undefined || dto.readOnly !== undefined || dto.watch !== undefined
         ? libraryFilePolicy.beginRootChange(dto.folders !== undefined ? id : undefined)
         : null;
-    if (!administrativeFolders) {
+    if (dto.folders === undefined) {
       if (dto.watch !== undefined || dto.readOnly !== undefined || dto.autoScanCronExpression !== undefined) {
         return await this.libraryGate.withStableRegistry(() => this.saveUpdate(id, dto, request, false));
       }
@@ -354,7 +354,8 @@ export class LibraryService {
     }
   }
 
-  private async saveUpdate(id: number, dto: UpdateLibraryDto, request: PathRequest, administrativeFolders: boolean) {
+  /** `folderChange`: the request may change folders and already holds this library's operation gate. */
+  private async saveUpdate(id: number, dto: UpdateLibraryDto, request: PathRequest, folderChange: boolean) {
     const [existing] = await this.libraryRepo.findById(id);
     if (!existing) throw new NotFoundException('Library not found');
 
@@ -397,9 +398,9 @@ export class LibraryService {
 
     const incoming = rawFolderPaths && [...new Set(rawFolderPaths)];
     let validatedPaths: string[] | undefined;
-    if (incoming && administrativeFolders) {
+    if (incoming && folderChange) {
       const current = (await this.libraryRepo.findFoldersByLibrary(id)).map((folder) => folder.path);
-      if (!samePaths(incoming, current)) validatedPaths = await this.assertFolderPathsWithinBrowseRoot(incoming, request);
+      if (!samePaths(incoming, current)) validatedPaths = await this.validateFolderChange(incoming, current, request);
     }
     // Turning read-only on keeps the folders it already has, so they are checked here; new folders are checked as they are saved.
     if (modeChanged && nextReadOnly && !validatedPaths) {
@@ -419,29 +420,26 @@ export class LibraryService {
             fields,
             async (current, registered) => {
               if (samePaths(incoming, current)) return current;
-              if (!administrativeFolders) {
-                throw new ForbiddenException('Changing registered library folders requires explicit administrator storage scope');
-              }
               if (!validatedPaths) throw new ConflictException('Library folders changed. Refresh the library and try again.');
               await this.assertFoldersDoNotOverlap(validatedPaths, request, registered, id, false, nextReadOnly);
               return validatedPaths;
             },
             (folderIds) => this.lifecycle.prepareFoldersRemove(id, folderIds),
           );
-    // An administrative folder change already holds this library's operation gate.
-    const result = modeChanged ? await this.changeFileMode(id, nextReadOnly, save, administrativeFolders) : await save();
+    // A folder change already holds this library's operation gate.
+    const result = modeChanged ? await this.changeFileMode(id, nextReadOnly, save, folderChange) : await save();
     const { library, folders, pathsChanged, afterFoldersRemoved } = result;
     await afterFoldersRemoved?.();
     if (!library) throw new NotFoundException('Library not found');
 
     if (pathsChanged) this.scannerService.forgetLibraryRoots();
-    if (administrativeFolders || dto.autoScanCronExpression !== undefined) {
+    if (folderChange || dto.autoScanCronExpression !== undefined) {
       if (!this.scanScheduler.syncSchedule(id, library.autoScanCronExpression)) {
         this.logger.warn(`[library.update] [fail] libraryId=${id} - settings committed; retry the scan schedule or restart to reconcile`);
       }
     }
     // A mode change switches the watcher between native events and polling, so a running watcher restarts.
-    if (administrativeFolders || (dto.watch !== undefined && dto.watch !== existing.watch) || (modeChanged && library.watch)) {
+    if (folderChange || (dto.watch !== undefined && dto.watch !== existing.watch) || (modeChanged && library.watch)) {
       try {
         if (library.watch)
           await this.fileWatcherService.startWatcher(
@@ -754,6 +752,20 @@ export class LibraryService {
   private async assertLibraryAvailable(libraryId: number): Promise<void> {
     const [library] = await this.libraryRepo.findById(libraryId);
     if (!library) throw new NotFoundException('Library not found');
+  }
+
+  /**
+   * The folder list a save would store. Administrator scope validates every path against the
+   * administrative policy. An owner keeps the folders the library already has wherever they are,
+   * and each folder they add must be an existing directory inside their personal storage.
+   */
+  private async validateFolderChange(incoming: string[], current: string[], request: PathRequest): Promise<string[]> {
+    if (request.scope === 'admin') return this.assertFolderPathsWithinBrowseRoot(incoming, request);
+    if (incoming.length === 0) throw new BadRequestException('A library needs at least one folder');
+    const kept = new Set(current);
+    const added = incoming.filter((path) => !kept.has(path));
+    const validated = added.length === 0 ? [] : await this.assertFolderPathsWithinBrowseRoot(added, request, true);
+    return [...new Set([...incoming.filter((path) => kept.has(path)), ...validated])];
   }
 
   private async assertFolderPathsWithinBrowseRoot(paths: string[], request: PathRequest, requireExisting = false): Promise<string[]> {
