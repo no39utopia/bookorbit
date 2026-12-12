@@ -5,7 +5,7 @@ import { useLibraries } from '../composables/useLibraries'
 import { useLibraryScan } from '@/features/scanner/composables/useLibraryScan'
 import { usePermissions } from '@/features/auth/composables/usePermissions'
 import { useAuth } from '@/features/auth/composables/useAuth'
-import { ADMINISTRATIVE_STORAGE } from '../composables/useLibraryPathApi'
+import { ADMINISTRATIVE_STORAGE, STORAGE_SCOPE_SWITCH } from '../composables/useLibraryPathApi'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import { computed, inject, nextTick, onMounted, provide, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -167,6 +167,14 @@ const pendingLeave = ref<(() => void) | null>(null)
 const createdLibrary = ref<Library | null>(null)
 
 const creating = computed(() => mode.value === 'create')
+// The folder picker offers the same personal/all-storage switch as the status bar while creating.
+provide(STORAGE_SCOPE_SWITCH, {
+  available: computed(() => creating.value && canUseAdministrativeStorage.value && !createdLibrary.value),
+  toggle: () => {
+    if (!creating.value || !canUseAdministrativeStorage.value || loading.value || access.busy.value) return
+    administrativeStorage.value = !administrativeStorage.value
+  },
+})
 const foldersEditable = computed(() => !creating.value && (ownsLibrary.value || administrativeManagement.value))
 const isDirty = computed(() => !initializing.value && (initialFormSnapshot.value !== JSON.stringify(form) || access.pending.value.length > 0))
 const requiredSetupValid = computed(() => !validationErrors.value.details && !validationErrors.value.folders)
