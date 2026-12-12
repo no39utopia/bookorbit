@@ -14995,6 +14995,7 @@
         "systemHidden": "{count, plural, one {# system folder} other {# system folders}} hidden at {path}",
         "moreFolders": "Only the first {count} folders here are listed. Find by name or type a path to reach the rest.",
         "unreadable": "BookOrbit can't read {path}.",
+        "personalMissing": "Your personal folder {path} doesn't exist yet. Use New folder to create it.",
         "placesFailed": "BookOrbit could not load the server's folders.",
         "retry": "Try again"
       },

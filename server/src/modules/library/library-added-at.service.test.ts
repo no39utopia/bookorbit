@@ -153,6 +153,15 @@ describe('LibraryAddedAtService', () => {
     await expect(service.get(1, user)).rejects.toBeInstanceOf(ForbiddenException);
   });
 
+  it('lets explicit superuser administration read a run without a library role', async () => {
+    libraryScope.assertVisible.mockRejectedValue(new ForbiddenException('No access to this library'));
+    const superuser = { ...user, id: 9, isSuperuser: true, permissions: [] };
+
+    await expect(service.get(1, superuser, 'admin')).resolves.toBeNull();
+    await expect(service.get(1, superuser)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.get(1, { ...user, isSuperuser: false }, 'admin')).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
   it('rejects import-time sources, duplicate runs, and excess global concurrency', async () => {
     repo.findById.mockResolvedValueOnce([{ addedAtSource: 'imported' }]);
     await expect(service.start(1, user)).rejects.toBeInstanceOf(BadRequestException);
