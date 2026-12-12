@@ -11,7 +11,9 @@ import LibraryCreatorScanner from '../LibraryCreatorScanner.vue'
 
 const apiMock = vi.hoisted(() => vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>())
 
-vi.mock('@/features/auth/composables/useAuth', () => ({ useAuth: () => ({ user: ref({ id: 1, isSuperuser: true, permissions: [] }) }) }))
+const authUser = vi.hoisted(() => ({ current: { id: 1, isSuperuser: true, permissions: [] as string[] } }))
+
+vi.mock('@/features/auth/composables/useAuth', () => ({ useAuth: () => ({ user: ref(authUser.current) }) }))
 vi.mock('../../composables/useLibraryCapabilities', () => ({
   useLibraryCapabilities: () => ({
     capabilities: ref({ canCreatePersonalLibrary: true }),
@@ -274,7 +276,7 @@ describe('LibraryCreatorModal', () => {
       return apiMock.mock.calls.filter((call) => call[1]?.method === 'PATCH')
     }
 
-    it('lets an owner edit folders without offering Administrator Mode', async () => {
+    it('lets a superuser owner manage folders across all storage without Administrator Mode', async () => {
       const library = makeLibrary({ accessLevel: 'owner' })
       apiMock.mockImplementation(async (url) => jsonResponse(String(url).split('?')[0]!.endsWith('/libraries/9') ? library : null))
       const wrapper = await mountCreator({ library, initialSection: 'folders' })
@@ -288,9 +290,29 @@ describe('LibraryCreatorModal', () => {
       await flushPromises()
 
       const [url, init] = patchCalls()[0]!
-      expect(String(url)).toBe('/api/v1/libraries/9')
+      expect(String(url)).toBe('/api/v1/libraries/9?scope=admin')
       expect(JSON.parse(String(init!.body)).folders).toEqual(['/books', '/comics'])
       wrapper.unmount()
+    })
+
+    it('keeps an owner who is not a superuser inside personal storage', async () => {
+      authUser.current = { id: 2, isSuperuser: false, permissions: [] }
+      try {
+        const library = makeLibrary({ accessLevel: 'owner' })
+        apiMock.mockImplementation(async (url) => jsonResponse(String(url).split('?')[0]!.endsWith('/libraries/9') ? library : null))
+        const wrapper = await mountCreator({ library, initialSection: 'folders' })
+
+        expect(navButton(wrapper, 'Folders').attributes('aria-current')).toBe('true')
+        wrapper.getComponent(LibraryCreatorFolders).vm.$emit('update:folders', ['/books/reader/a', '/books/reader/b'])
+        await wrapper.vm.$nextTick()
+        await footerButton(wrapper, 'Save changes').trigger('click')
+        await flushPromises()
+
+        expect(String(patchCalls()[0]![0])).toBe('/api/v1/libraries/9')
+        wrapper.unmount()
+      } finally {
+        authUser.current = { id: 1, isSuperuser: true, permissions: [] }
+      }
     })
 
     it('leaves unchanged folders out of an owner save', async () => {

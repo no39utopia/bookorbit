@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { EyeOff } from '@lucide/vue'
 import { RecycleScroller } from 'vue-virtual-scroller'
 import { formatNumber } from '@/i18n/formatters'
 import { normalizeFolderPath } from '../../composables/folder-paths'
+import { ADMINISTRATIVE_STORAGE } from '../../composables/useLibraryPathApi'
 import { ancestorsWithin, isInside, parentPath } from '../../composables/folder-picker/folder-picker-rules'
 import { useFolderPickerContext } from '../../composables/folder-picker/folder-picker-context'
 import type { TreeRow } from '../../composables/folder-picker/useFolderPickerTree'
@@ -27,6 +28,9 @@ const padTop = computed(() => (picker.phone.value ? 4 : 6))
 const finding = computed(() => tree.findResults.value !== null)
 const rowIndex = computed(() => new Map(tree.rows.value.map((row, index) => [row.key, index])))
 const rootListing = computed(() => picker.data.listings.get(tree.root.value))
+const administrative = inject(ADMINISTRATIVE_STORAGE, null)
+/** A personal root that does not exist yet is made by the first New folder; administrative roots are never provisioned. */
+const personalRootMissing = computed(() => rootListing.value?.state === 'missing' && administrative?.value !== true)
 
 function scrollerElement(): HTMLElement | null {
   return scroller.value?.$el ?? null
@@ -204,7 +208,11 @@ defineExpose({ focusRow, ensureVisible, scrollToTop, focusField })
         </button>
       </div>
       <p v-else-if="rootListing && rootListing.state !== 'ok'" class="px-6 py-10 text-center text-sm text-muted-foreground" role="alert">
-        {{ t('library.folderBrowser.tree.unreadable', { path: tree.root.value }) }}
+        {{
+          personalRootMissing
+            ? t('library.folderBrowser.tree.personalMissing', { path: tree.root.value })
+            : t('library.folderBrowser.tree.unreadable', { path: tree.root.value })
+        }}
       </p>
       <p v-else-if="finding && !tree.rows.value.length" class="px-4 py-8 text-center text-sm text-muted-foreground">
         {{ t('library.folderBrowser.field.findNone') }}
