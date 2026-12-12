@@ -8,6 +8,7 @@ import { LibraryScopeService } from '../../common/library-scope/library-scope.se
 import { ApiKeyAuthenticator } from '../api-key/api-key.authenticator';
 import { runAsApiKey } from '../audit/api-key-audit-context';
 import { AuthService } from '../auth/auth.service';
+import { bulkRunPermission } from './bulk-run-handler';
 
 /** Why a run stopped before its end: the account or key it acts as may no longer do this. */
 export class BulkRunStopped extends Error {
@@ -30,23 +31,30 @@ export class BulkRunActorService {
     private readonly libraries: LibraryScopeService,
   ) {}
 
-  async resolve(run: Pick<BulkRunRow, 'requestedBy' | 'credentialKind' | 'apiKeyId'>): Promise<RequestUser> {
+  async resolve(run: Pick<BulkRunRow, 'requestedBy' | 'credentialKind' | 'apiKeyId' | 'kind'>): Promise<RequestUser> {
     if (run.requestedBy === null) throw new BulkRunStopped('requester-gone');
     if (run.credentialKind === 'api_key') {
       if (run.apiKeyId === null) throw new BulkRunStopped('credential-revoked');
       const actor = await this.apiKeys.actorForStoredKey(run.apiKeyId, run.requestedBy);
-      if (!actor || !(await this.mayRunBulk(actor))) throw new BulkRunStopped('credential-revoked');
+      if (!actor || !(await this.mayRunBulk(actor, run.kind))) throw new BulkRunStopped('credential-revoked');
       return actor;
     }
     const user = await this.auth.findActingUser(run.requestedBy);
-    if (!user || !(await this.mayRunBulk(user))) throw new BulkRunStopped('access-revoked');
+    if (!user || !(await this.mayRunBulk(user, run.kind))) throw new BulkRunStopped('access-revoked');
     return user;
   }
 
-  private async mayRunBulk(user: RequestUser): Promise<boolean> {
+  /**
+   * The kind's permission, held account-wide or, for kinds whose items are authorized per library,
+   * through at least one library grant. Story guides stay account-wide, like every story-guide route.
+   * Never for demo accounts.
+   */
+  private async mayRunBulk(user: RequestUser, kind: BulkRunRow['kind']): Promise<boolean> {
     if (user.permissions.includes(Permission.DemoRestricted)) return false;
-    if (user.isSuperuser || user.permissions.includes(Permission.LibraryEditMetadata)) return true;
-    return (await this.libraries.permittedIds(user, Permission.LibraryEditMetadata)).length > 0;
+    const permission = bulkRunPermission(kind);
+    if (user.isSuperuser || user.permissions.includes(permission)) return true;
+    if (permission === Permission.LibraryGenerateStoryGuide) return false;
+    return (await this.libraries.permittedIds(user, permission)).length > 0;
   }
 
   /** Runs `work` so that audit events it causes name the key the run acts with, if any. */

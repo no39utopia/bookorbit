@@ -1,4 +1,4 @@
--- Library configuration owner. Renumbered from fork 0145 and reconciled 0162; idempotent for databases that already have the column.
+-- Library configuration owner (fork). Previously fork 0145, reconciled 0162 and deployed 0179; idempotent where the column already exists.
 DO $configuration_owner$
 BEGIN
   IF NOT EXISTS (

@@ -4,10 +4,21 @@ import type { PoolClient } from 'pg';
 const LEGACY_HASH = '8fa2aadb06015baffe9406307ad7744c2c6f24a025172d0ee6ce6c451f874ee2';
 const LEGACY_TIMESTAMP = 1795251122462;
 const SHARED_BASE_INDEX = 144;
-// The reconciled fork build (2026-11-21) shipped the same column as 0162, which upstream later
-// claimed for 0162_add_book_editions. It is now 0179 with a distinct hash.
-const RECONCILED_0162_HASH = 'ab22581ff79c832ca14c8be965355bb6eea0e02c49fe78d2ed4903442f54dc44';
-const RECONCILED_0162_TIMESTAMP = 1795258159913;
+/**
+ * Earlier fork builds shipped the same idempotent configuration-owner migration under numbers
+ * upstream later claimed. Each entry is the exact ledger identity one of those builds recorded.
+ * Its SQL differs from the current migration by a comment, so the hash is distinct and
+ * reconcileMigrationLedgerTimestamps cannot re-date it to the current migration's timestamp
+ * (which would hide upstream migrations recorded before it). When an upstream release claims the
+ * current number again, renumber the migration, change its leading comment, and add the deployed
+ * identity here.
+ */
+const SUPERSEDED_FORK_ENTRIES = [
+  // Reconciled build (2026-11-21) as 0162; upstream: 0162_add_book_editions.
+  { label: '0162', hash: 'ab22581ff79c832ca14c8be965355bb6eea0e02c49fe78d2ed4903442f54dc44', timestamp: 1795258159913 },
+  // v3.11.0 build (2026-12-04) as 0179; upstream: 0179_add_book_generation_bulk_runs.
+  { label: '0179', hash: '040cbdb76fcf860dd25e600fa0fe867233d0bdb610fc135eac0f0a584870abde', timestamp: 1796404969647 },
+] as const;
 
 const CONFIGURATION_OWNER_SHAPE_SQL = `
   SELECT EXISTS (
@@ -27,7 +38,7 @@ const CONFIGURATION_OWNER_SHAPE_SQL = `
 /**
  * The fork briefly used 0145 for the configuration-owner column. Its recorded timestamp is
  * newer than the upstream migrations that precede 0162. Remove just that exact recorded identity
- * after validating the database. Migration 0179 will recognize and preserve the existing column.
+ * after validating the database. Migration 0180 will recognize and preserve the existing column.
  */
 export async function prepareLegacyLibraryOwnership(client: PoolClient, migrations: MigrationMeta[]): Promise<void> {
   await client.query('BEGIN');
@@ -37,18 +48,16 @@ export async function prepareLegacyLibraryOwnership(client: PoolClient, migratio
       const { rows } = await client.query<{ hash: string; timestamp: string }>(
         'SELECT hash, created_at::text AS timestamp FROM drizzle.__drizzle_migrations ORDER BY created_at FOR UPDATE',
       );
-      const reconciled = rows.filter(({ hash }) => hash === RECONCILED_0162_HASH);
-      if (reconciled.length > 0) {
-        if (reconciled.length !== 1 || Number(reconciled[0].timestamp) !== RECONCILED_0162_TIMESTAMP) {
-          throw new Error('Unexpected reconciled library configuration-owner migration identity');
+      for (const entry of SUPERSEDED_FORK_ENTRIES) {
+        const recorded = rows.filter(({ hash }) => hash === entry.hash);
+        if (recorded.length === 0) continue;
+        if (recorded.length !== 1 || Number(recorded[0].timestamp) !== entry.timestamp) {
+          throw new Error(`Unexpected fork ${entry.label} library configuration-owner migration identity`);
         }
         const shape = await client.query<{ valid: boolean }>(CONFIGURATION_OWNER_SHAPE_SQL);
-        if (!shape.rows[0]?.valid) throw new Error('Reconciled library configuration-owner ledger entry does not match the schema');
-        await client.query('DELETE FROM drizzle.__drizzle_migrations WHERE hash = $1 AND created_at = $2', [
-          RECONCILED_0162_HASH,
-          RECONCILED_0162_TIMESTAMP,
-        ]);
-        console.log('[db.library_configuration_owner] Reconciled 0162 entry will be represented by migration 0179');
+        if (!shape.rows[0]?.valid) throw new Error(`Fork ${entry.label} library configuration-owner ledger entry does not match the schema`);
+        await client.query('DELETE FROM drizzle.__drizzle_migrations WHERE hash = $1 AND created_at = $2', [entry.hash, entry.timestamp]);
+        console.log(`[db.library_configuration_owner] Fork ${entry.label} entry will be represented by migration 0180`);
       }
       const legacy = rows.filter(({ hash }) => hash === LEGACY_HASH);
       if (legacy.length > 0) {

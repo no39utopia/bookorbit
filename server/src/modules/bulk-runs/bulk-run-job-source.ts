@@ -8,7 +8,7 @@ import {
   NotFoundException,
   type OnModuleInit,
 } from '@nestjs/common';
-import { Permission, type JobActionKind, type JobCounts, type JobStatus, type JobSubject } from '@bookorbit/types';
+import { BOOK_GENERATION_KINDS, Permission, type JobActionKind, type JobCounts, type JobStatus, type JobSubject } from '@bookorbit/types';
 
 import type { RequestUser } from '../../common/types/request-user';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
@@ -149,9 +149,14 @@ export class BulkRunJobSource implements JobSource<BulkRunJobRow>, OnModuleInit 
     return { queue: counts.running + counts.queued, needsYou: 0, failed: counts.failed, running: counts.running, queued: counts.queued, paused: 0 };
   }
 
-  /** A run has no single subject; the page names it by its kind. */
-  describe(): Promise<Map<string, JobSubject>> {
-    return Promise.resolve(new Map());
+  describe(rows: readonly SourceRow[]): Promise<Map<string, JobSubject>> {
+    const subjects = new Map<string, JobSubject>();
+    for (const { nativeId, item } of rows) {
+      if (BOOK_GENERATION_KINDS.some((kind) => kind === item.kind)) {
+        subjects.set(nativeId, { label: null, byline: null, image: null, url: `/jobs/activity?generationBatch=${nativeId}` });
+      }
+    }
+    return Promise.resolve(subjects);
   }
 
   actions(row: BulkRunJobRow, viewer: JobViewer): { actions: JobActionKind[]; note: string | null } {
