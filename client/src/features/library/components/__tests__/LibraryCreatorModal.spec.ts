@@ -284,6 +284,8 @@ describe('LibraryCreatorModal', () => {
       expect(navButton(wrapper, 'Folders').attributes('aria-current')).toBe('true')
       expect(wrapper.text()).not.toContain('Enable Administrator Mode')
       expect(wrapper.text()).not.toContain('Use administrative storage')
+      // With nothing to say, the status bar above the footer is not drawn as an empty row.
+      expect(wrapper.findAll('[role="status"]').filter((bar) => bar.classes().includes('border-t'))).toHaveLength(0)
       wrapper.getComponent(LibraryCreatorFolders).vm.$emit('update:folders', ['/books', '/comics'])
       await wrapper.vm.$nextTick()
       await footerButton(wrapper, 'Save changes').trigger('click')
@@ -375,6 +377,7 @@ describe('LibraryCreatorModal', () => {
 
       expect(navButton(wrapper, 'Folders').exists()).toBe(true)
       expect(wrapper.text()).not.toContain('Use administrative storage')
+      expect(wrapper.findAll('[role="status"]').filter((bar) => bar.classes().includes('border-t'))).toHaveLength(1)
       wrapper.unmount()
     })
   })

@@ -170,6 +170,15 @@ const creating = computed(() => mode.value === 'create')
 const foldersEditable = computed(() => !creating.value && (ownsLibrary.value || administrativeManagement.value))
 const isDirty = computed(() => !initializing.value && (initialFormSnapshot.value !== JSON.stringify(form) || access.pending.value.length > 0))
 const requiredSetupValid = computed(() => !validationErrors.value.details && !validationErrors.value.folders)
+/** The status bar above the footer carries setup notes and mode toggles; without any, it is not drawn. */
+const statusBarVisible = computed(
+  () =>
+    capabilityLoading.value ||
+    creating.value ||
+    Boolean(capabilityError.value) ||
+    (!creating.value && !canManage.value && !createdLibrary.value) ||
+    canEnableAdministratorMode.value,
+)
 const showActionsMenu = computed(() => Boolean(props.library) && !creating.value && !createdLibrary.value && canManage.value)
 
 const SECTION_IDS: LibraryCreatorSectionId[] = ['details', 'folders', 'scanner', 'metadata', 'reading', 'schedule', 'fileWrite', 'access']
@@ -910,7 +919,7 @@ onMounted(async () => {
           </main>
         </div>
 
-        <div class="shrink-0 border-t border-border px-4 py-2 text-sm" role="status">
+        <div v-if="statusBarVisible" class="shrink-0 border-t border-border px-4 py-2 text-sm" role="status">
           <p v-if="capabilityLoading">{{ t('library.personal.loading') }}</p>
           <p v-if="creating">{{ t('library.personal.owner') }}</p>
           <p v-if="capabilityError || (creating && !canCreate && !administrativeStorage)">
