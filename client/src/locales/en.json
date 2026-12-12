@@ -14965,6 +14965,12 @@
         "showEmpty": "Folders without books",
         "showSystem": "System folders"
       },
+      "scope": {
+        "all": "All storage",
+        "allLabel": "Browse all storage, outside your personal folder (administrator)",
+        "personal": "My folder",
+        "personalLabel": "Back to your personal folder"
+      },
       "newFolder": {
         "button": "New folder",
         "label": "New folder in {name}",
