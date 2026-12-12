@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleCheck, CircleX, FolderOpen, FolderPlus, FolderSearch, Info, Loader2, Plus, RefreshCw, Trash2, TriangleAlert } from '@lucide/vue'
 import type { LibraryStats, OrganizationMode } from '@bookorbit/types'
@@ -7,9 +7,13 @@ import { formatBytes } from '@/lib/formatting'
 import LibraryFormatBar from '@/features/settings/libraries/components/LibraryFormatBar.vue'
 import type { FolderCheck } from '../composables/useLibraryCreator'
 import { useLibraryFolderSelection } from '../composables/useLibraryFolderSelection'
+import { ADMINISTRATIVE_STORAGE } from '../composables/useLibraryPathApi'
 import FolderPickerModal from './FolderPickerModal.vue'
 import LibraryCreatorCard from './LibraryCreatorCard.vue'
 
+const administrativeStorage = inject(ADMINISTRATIVE_STORAGE, null)
+/** The picker loads its places once, so a storage switch opens it afresh on the other root. */
+const pickerScope = computed(() => (administrativeStorage?.value ? 'all-storage' : 'personal-storage'))
 const { t } = useI18n()
 
 const props = withDefaults(
@@ -261,6 +265,7 @@ function handleOrganizationMode(value: OrganizationMode) {
 
   <FolderPickerModal
     v-if="pickerOpen"
+    :key="pickerScope"
     :selected-paths="folders"
     :library-name="libraryName"
     :library-icon="libraryIcon"
