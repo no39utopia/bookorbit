@@ -160,6 +160,27 @@ describe('FolderPickerModal', () => {
     expect(wrapper.emitted('select')).toEqual([[[path]]])
   })
 
+  it('says a personal folder that does not exist yet can be made with New folder', async () => {
+    const missingRoot = (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input), 'http://localhost')
+      if (url.pathname === '/api/v1/path/places') return json({ root: '/books/reader', mounts: [], appDataPath: null, libraries: [] })
+      if (url.pathname === '/api/v1/path/listing')
+        return json({ path: url.searchParams.get('path'), state: 'missing', entries: [], truncated: false })
+      return server(input, init)
+    }
+    apiMock.mockImplementation(missingRoot)
+    const personal = mountPicker()
+    await settle()
+    expect(personal.text()).toContain("Your personal folder /books/reader doesn't exist yet. Use New folder to create it.")
+    personal.unmount()
+
+    apiMock.mockImplementation(missingRoot)
+    const administrative = mountPicker({}, true)
+    await settle()
+    expect(administrative.text()).toContain("BookOrbit can't read /books/reader.")
+    administrative.unmount()
+  })
+
   it('adds the ticked folders and remembers where they were', async () => {
     const wrapper = mountPicker()
     await settle()
