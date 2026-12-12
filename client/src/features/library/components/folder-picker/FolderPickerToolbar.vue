@@ -2,11 +2,11 @@
 import { computed, inject, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem } from 'reka-ui'
-import { Check, FolderPlus, SlidersHorizontal } from '@lucide/vue'
+import { Check, FolderPlus, FolderUp, House, SlidersHorizontal } from '@lucide/vue'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { isAtOrInside, leafName } from '../../composables/folder-picker/folder-picker-rules'
 import { useFolderPickerContext } from '../../composables/folder-picker/folder-picker-context'
-import { ADMINISTRATIVE_STORAGE } from '../../composables/useLibraryPathApi'
+import { ADMINISTRATIVE_STORAGE, STORAGE_SCOPE_SWITCH } from '../../composables/useLibraryPathApi'
 import type { TreeSort } from '../../composables/folder-picker/useFolderPickerTree'
 import FolderPickerField from './FolderPickerField.vue'
 
@@ -15,6 +15,9 @@ const picker = useFolderPickerContext()
 const tree = picker.tree
 const administrative = inject(ADMINISTRATIVE_STORAGE, null)
 const showSystemOption = computed(() => administrative?.value !== false)
+const scopeSwitch = inject(STORAGE_SCOPE_SWITCH, null)
+const canSwitchScope = computed(() => scopeSwitch?.available.value === true)
+const allStorage = computed(() => administrative?.value === true)
 const field = ref<InstanceType<typeof FolderPickerField> | null>(null)
 
 const viewChanged = computed(() => tree.sort.value !== 'name' || tree.hideEmpty.value || tree.showSystem.value)
@@ -91,6 +94,21 @@ defineExpose({ focusField: (prefill?: string) => field.value?.focus(prefill) })
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <button
+      v-if="canSwitchScope"
+      type="button"
+      data-testid="picker-scope-switch"
+      :class="picker.phone.value ? iconButton : outline"
+      :aria-label="allStorage ? t('library.folderBrowser.scope.personalLabel') : t('library.folderBrowser.scope.allLabel')"
+      :title="allStorage ? t('library.folderBrowser.scope.personalLabel') : t('library.folderBrowser.scope.allLabel')"
+      @click="scopeSwitch?.toggle()"
+    >
+      <House v-if="allStorage" :size="15" aria-hidden="true" />
+      <FolderUp v-else :size="15" aria-hidden="true" />
+      <template v-if="!picker.phone.value">{{
+        allStorage ? t('library.folderBrowser.scope.personal') : t('library.folderBrowser.scope.all')
+      }}</template>
+    </button>
     <button
       type="button"
       :class="picker.phone.value ? iconButton : outline"
