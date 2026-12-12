@@ -131,10 +131,13 @@ const canManage = computed(
     !isDemoRestrictedAccount.value &&
     (administrativeManagement.value || ownsLibrary.value),
 )
-provide(
-  ADMINISTRATIVE_STORAGE,
-  computed(() => (props.library ? administrativeManagement.value : administrativeStorage.value)),
+// Superusers manage global libraries under the browse root, so their own libraries' folders use
+// administrative storage too. Other owners stay inside their personal storage.
+const superuserOwnedStorage = computed(() => Boolean(props.library) && isSuperuser.value && !isDemoRestrictedAccount.value && ownsLibrary.value)
+const administrativeFolders = computed(() =>
+  props.library ? administrativeManagement.value || superuserOwnedStorage.value : administrativeStorage.value,
 )
+provide(ADMINISTRATIVE_STORAGE, administrativeFolders)
 const creator = useLibraryCreator()
 const { form, mode, editingLibraryId, loading, folderChecks, stats, error, validationErrors } = creator
 const access = useLibraryAccess(
@@ -651,10 +654,10 @@ const sectionListeners = {
 }
 
 watch(
-  [administrativeStorage, administrativeManagement, creating, foldersEditable],
+  [administrativeStorage, administrativeFolders, creating, foldersEditable],
   () => {
-    creator.personal.value = creating.value ? !administrativeStorage.value : !administrativeManagement.value
-    creator.administrative.value = administrativeStorage.value || (!creating.value && administrativeManagement.value)
+    creator.personal.value = creating.value ? !administrativeStorage.value : !administrativeFolders.value
+    creator.administrative.value = administrativeStorage.value || (!creating.value && administrativeFolders.value)
     creator.foldersEditable.value = foldersEditable.value
   },
   { immediate: true },
