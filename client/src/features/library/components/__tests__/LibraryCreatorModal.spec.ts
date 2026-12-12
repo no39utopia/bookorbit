@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Library } from '@bookorbit/types'
 import { i18n } from '@/i18n'
 import { useLibraryCreator } from '../../composables/useLibraryCreator'
+import { ADMINISTRATIVE_STORAGE, STORAGE_SCOPE_SWITCH } from '../../composables/useLibraryPathApi'
 import LibraryCreatorDetails from '../LibraryCreatorDetails.vue'
 import LibraryCreatorFolders from '../LibraryCreatorFolders.vue'
 import LibraryCreatorModal from '../LibraryCreatorModal.vue'
@@ -122,6 +123,24 @@ describe('LibraryCreatorModal', () => {
     expect(navButton(wrapper, 'Library').text()).toContain('Needs a name')
     expect(navButton(wrapper, 'Folders').text()).toContain('Needs a folder')
     expect(footerButton(wrapper, 'Create library').attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('lets the folder picker switch a superuser between personal and all storage while creating', async () => {
+    const wrapper = await mountCreator({}, {}, false)
+    // Children see what the editor provides; the folder picker uses these two.
+    const provides = (wrapper.findComponent(LibraryCreatorDetails).vm.$ as unknown as { provides: Record<symbol, unknown> }).provides
+    const scope = provides[ADMINISTRATIVE_STORAGE as symbol] as { value: boolean }
+    const scopeSwitch = provides[STORAGE_SCOPE_SWITCH as symbol] as { available: { value: boolean }; toggle: () => void }
+
+    expect(scopeSwitch.available.value).toBe(true)
+    expect(scope.value).toBe(false)
+    scopeSwitch.toggle()
+    await flushPromises()
+    expect(scope.value).toBe(true)
+    scopeSwitch.toggle()
+    await flushPromises()
+    expect(scope.value).toBe(false)
     wrapper.unmount()
   })
 
