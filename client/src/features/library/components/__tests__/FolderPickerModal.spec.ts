@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { ADMINISTRATIVE_STORAGE } from '../../composables/useLibraryPathApi'
+import { ADMINISTRATIVE_STORAGE, STORAGE_SCOPE_SWITCH } from '../../composables/useLibraryPathApi'
 import FolderPickerModal from '../FolderPickerModal.vue'
 
 const apiMock = vi.hoisted(() => vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>())
@@ -158,6 +158,34 @@ describe('FolderPickerModal', () => {
     await checkbox.trigger('click')
     await button(wrapper, 'Add 1 folder').trigger('click')
     expect(wrapper.emitted('select')).toEqual([[[path]]])
+  })
+
+  it('offers a switch to all storage only where the host allows it, and flips it', async () => {
+    const plain = mountPicker()
+    await settle()
+    expect(plain.find('[data-testid="picker-scope-switch"]').exists()).toBe(false)
+    plain.unmount()
+
+    const toggle = vi.fn<() => void>()
+    for (const administrative of [false, true]) {
+      const wrapper = mount(FolderPickerModal, {
+        props: { libraryName: 'Science Fiction' },
+        global: {
+          stubs,
+          provide: {
+            [ADMINISTRATIVE_STORAGE]: ref(administrative),
+            [STORAGE_SCOPE_SWITCH]: { available: ref(true), toggle },
+          },
+        },
+        attachTo: document.body,
+      })
+      await settle()
+      const scope = wrapper.get('[data-testid="picker-scope-switch"]')
+      expect(scope.text()).toBe(administrative ? 'My folder' : 'All storage')
+      await scope.trigger('click')
+      wrapper.unmount()
+    }
+    expect(toggle).toHaveBeenCalledTimes(2)
   })
 
   it('says a personal folder that does not exist yet can be made with New folder', async () => {
