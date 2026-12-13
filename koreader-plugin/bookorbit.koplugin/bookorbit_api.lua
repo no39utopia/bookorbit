@@ -648,12 +648,25 @@ function BookOrbitApi:uploadAnnotations(books)
     return self:request("POST", "/koreader/plugin/annotations", self:withDevice({ books = books }))
 end
 
+BookOrbitApi.PDF_PUSH_CAPABILITY = "pdfAnnotationPush"
+
+-- Asks for PDF highlights by page position, which this plugin can place. Only
+-- a server that advertises the feature accepts the field: an older one rejects
+-- unknown fields, so there the request goes out as before.
+function BookOrbitApi:withPdfAdds(body)
+    local ok, Capabilities = pcall(require, "bookorbit_capabilities")
+    if ok and Capabilities.supports(self, BookOrbitApi.PDF_PUSH_CAPABILITY) == true then
+        body.pdfAdds = true
+    end
+    return body
+end
+
 function BookOrbitApi:exchangeAnnotations(books)
-    return self:request("POST", "/koreader/plugin/annotations/exchange", self:withDevice({ books = books }))
+    return self:request("POST", "/koreader/plugin/annotations/exchange", self:withPdfAdds(self:withDevice({ books = books })))
 end
 
 function BookOrbitApi:annotationPendingBooks(hashes)
-    return self:request("POST", "/koreader/plugin/annotations/pending", self:withDevice({ hashes = hashes }))
+    return self:request("POST", "/koreader/plugin/annotations/pending", self:withPdfAdds(self:withDevice({ hashes = hashes })))
 end
 
 function BookOrbitApi:exchangeAck(books)
