@@ -194,6 +194,27 @@ assertEqual(captured_body.buckets, "1", "flags keep their query-string form")
 assertEqual(captured_body.not_on_device_filter, nil, "local flags stay out of the body")
 assertEqual(captured_body.on_device_filter, nil, "every local flag stays out of the body")
 
+local supported_features = {}
+local previous_capabilities = package.loaded["bookorbit_capabilities"]
+package.loaded["bookorbit_capabilities"] = {
+    supports = function(_, feature) return supported_features[feature] end,
+}
+filtered_client:exchangeAnnotations({ { hash = "a" } })
+assertEqual(captured_path, "/koreader/plugin/annotations/exchange", "exchange route")
+assertEqual(captured_body.pdfAdds, nil, "PDF highlights are not asked of a server that does not offer them")
+filtered_client:annotationPendingBooks({ "a" })
+assertEqual(captured_body.pdfAdds, nil, "the pending check asks the same of an older server")
+supported_features.pdfAnnotationPush = true
+filtered_client:exchangeAnnotations({ { hash = "a" } })
+assertEqual(captured_body.pdfAdds, true, "PDF highlights are asked for once the server offers them")
+filtered_client:annotationPendingBooks({ "a" })
+assertEqual(captured_path, "/koreader/plugin/annotations/pending", "pending route")
+assertEqual(captured_body.pdfAdds, true, "the pending check counts PDF highlights too")
+supported_features.pdfAnnotationPush = nil
+filtered_client:exchangeAnnotations({ { hash = "a" } })
+assertEqual(captured_body.pdfAdds, nil, "an unknown answer keeps the request as before")
+package.loaded["bookorbit_capabilities"] = previous_capabilities
+
 local loopback_client = BookOrbitApi.new{
     server_url = "http://localhost:3000/api/v1",
 }

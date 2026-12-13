@@ -16,7 +16,12 @@ import {
   NewAnnotationPosition,
   NewAnnotationSyncState,
 } from '../../db/schema';
-import type { AnnotationPositionFormat, AnnotationSyncSource } from './annotation.constants';
+import {
+  KOREADER_PDF_POSITION_PATTERN,
+  type AddPositionScope,
+  type AnnotationPositionFormat,
+  type AnnotationSyncSource,
+} from './annotation.constants';
 
 type Db = NodePgDatabase<typeof schema>;
 export type DbTx = Parameters<Parameters<Db['transaction']>[0]>[0];
@@ -299,7 +304,7 @@ export class AnnotationSyncRepository {
   async findPendingDeviceBooks(
     userId: number,
     source: AnnotationSyncSource,
-    pairs: { deviceId: string; bookId: number }[],
+    pairs: { deviceId: string; bookId: number; pdfFileId?: number }[],
     devicePositionFormat: AnnotationPositionFormat,
     converterVersion: number,
   ): Promise<Set<string>> {
@@ -307,9 +312,9 @@ export class AnnotationSyncRepository {
     const rows = await this.db.execute<{ device_id: string; book_id: number }>(sql`
       select p.device_id, p.book_id
       from (values ${sql.join(
-        pairs.map((pair) => sql`(${pair.deviceId}::text, ${pair.bookId}::int)`),
+        pairs.map((pair) => sql`(${pair.deviceId}::text, ${pair.bookId}::int, ${pair.pdfFileId ?? null}::int)`),
         sql`, `,
-      )}) as p(device_id, book_id)
+      )}) as p(device_id, book_id, pdf_file_id)
       where exists (
           select 1 from ${annotationSyncState} s
           inner join ${annotations} a on a.id = s.annotation_id
@@ -324,14 +329,23 @@ export class AnnotationSyncRepository {
               select 1 from ${annotationSyncState} s
               where s.annotation_id = a.id and s.source = ${source} and s.device_id = p.device_id
             )
-            and exists (
-              select 1 from ${annotationPositions} ap
-              where ap.annotation_id = a.id and ap.format in (${devicePositionFormat}, 'cfi') and ap.status <> 'failed'
-            )
-            and not exists (
-              select 1 from ${annotationPositions} ap
-              where ap.annotation_id = a.id and ap.format = ${devicePositionFormat} and ap.status = 'failed'
-                and ap.converter_version >= ${converterVersion}
+            and (
+              (p.pdf_file_id is null
+                and exists (
+                  select 1 from ${annotationPositions} ap
+                  where ap.annotation_id = a.id and ap.format in (${devicePositionFormat}, 'cfi') and ap.status <> 'failed'
+                )
+                and not exists (
+                  select 1 from ${annotationPositions} ap
+                  where ap.annotation_id = a.id and ap.format = ${devicePositionFormat} and ap.status = 'failed'
+                    and ap.converter_version >= ${converterVersion}
+                ))
+              or (p.pdf_file_id is not null
+                and exists (
+                  select 1 from ${annotationPositions} ap
+                  where ap.annotation_id = a.id and ap.format = 'pdf' and ap.book_file_id = p.pdf_file_id
+                    and ap.pos0 ~ ${KOREADER_PDF_POSITION_PATTERN}
+                ))
             )
         )
     `);
@@ -345,7 +359,7 @@ export class AnnotationSyncRepository {
     deviceId: string,
     bookId: number,
     limit: number,
-    requiredPositionFormats?: AnnotationPositionFormat[],
+    positionScope?: AddPositionScope,
   ): Promise<AnnotationRow[]> {
     return this.db
       .select(getTableColumns(annotations))
@@ -367,25 +381,44 @@ export class AnnotationSyncRepository {
                 ),
               ),
           ),
-          requiredPositionFormats?.length
-            ? exists(
-                this.db
-                  .select({ one: sql`1` })
-                  .from(annotationPositions)
-                  .where(
-                    and(
-                      eq(annotationPositions.annotationId, annotations.id),
-                      inArray(annotationPositions.format, requiredPositionFormats),
-                      // A row can record that no place was found. A page full of those would hold back every highlight after them.
-                      isNotNull(annotationPositions.pos0),
-                    ),
-                  ),
-              )
-            : undefined,
+          this.placeablePosition(positionScope),
         ),
       )
       .orderBy(asc(annotations.id))
       .limit(limit);
+  }
+
+  private placeablePosition(scope: AddPositionScope | undefined) {
+    if (!scope) return undefined;
+    if (scope.kind === 'koreaderPdf') {
+      return exists(
+        this.db
+          .select({ one: sql`1` })
+          .from(annotationPositions)
+          .where(
+            and(
+              eq(annotationPositions.annotationId, annotations.id),
+              eq(annotationPositions.format, 'pdf'),
+              eq(annotationPositions.bookFileId, scope.bookFileId),
+              sql`${annotationPositions.pos0} ~ ${KOREADER_PDF_POSITION_PATTERN}`,
+            ),
+          ),
+      );
+    }
+    if (scope.formats.length === 0) return undefined;
+    return exists(
+      this.db
+        .select({ one: sql`1` })
+        .from(annotationPositions)
+        .where(
+          and(
+            eq(annotationPositions.annotationId, annotations.id),
+            inArray(annotationPositions.format, scope.formats),
+            // A row can record that no place was found. A page full of those would hold back every highlight after them.
+            isNotNull(annotationPositions.pos0),
+          ),
+        ),
+    );
   }
 
   /** Active annotations whose version is ahead of what this device acknowledged (edits). */

@@ -544,6 +544,108 @@ describe('KoreaderAnnotationExchangeService', () => {
     expect(annotationSync.upsertGeneratedPosition).not.toHaveBeenCalled();
   });
 
+  describe('PDF page positions', () => {
+    const KOREADER_PDF = { pos0: '{"page":31,"x":197.91,"y":267.11}', pos1: '{"page":31,"x":213.84,"y":239.98}' };
+
+    function pdfPosition(overrides: Record<string, unknown> = {}) {
+      return {
+        annotationId: 100,
+        bookFileId: 10,
+        format: 'pdf',
+        ...KOREADER_PDF,
+        status: 'exact',
+        converterVersion: null,
+        extras: { pageno: 31 },
+        ...overrides,
+      };
+    }
+
+    function pdfMatch() {
+      koreaderRepo.resolveBookFilesByHashes.mockResolvedValue(new Map([[HASH_A, { bookFileId: 10, bookId: 20, libraryId: 1, format: 'pdf' }]]));
+    }
+
+    it('pushes a KOReader PDF highlight to a plugin that places page positions in the same file', async () => {
+      pdfMatch();
+      annotationSync.computePushDown.mockResolvedValue({ adds: [makeAnnotationRow()], edits: [], deletes: [], more: false });
+      annotationSync.findPositions.mockResolvedValue([pdfPosition()]);
+
+      const response = await service.exchange(makeUser(), { ...makeExchangeDto([makeBook()]), pdfAdds: true });
+
+      expect(annotationSync.computePushDown).toHaveBeenCalledWith(7, 'koreader', expect.any(String), 20, 100, {
+        kind: 'koreaderPdf',
+        bookFileId: 10,
+      });
+      expect(response.results[0].toApply.add).toEqual([
+        expect.objectContaining({ serverId: 100, posFormat: 'pdf', pos0: KOREADER_PDF.pos0, pos1: KOREADER_PDF.pos1, pageno: 31 }),
+      ]);
+      expect(response.results[0].skippedNoPosition).toBe(0);
+      expect(positionConverter.cfiToXpointer).not.toHaveBeenCalled();
+    });
+
+    it('skips page positions recorded in another file or drawn on the web', async () => {
+      pdfMatch();
+      const adds = [makeAnnotationRow({ id: 100 }), makeAnnotationRow({ id: 101 })];
+      annotationSync.computePushDown.mockResolvedValue({ adds, edits: [], deletes: [], more: false });
+      annotationSync.findPositions.mockResolvedValue([
+        pdfPosition({ bookFileId: 99 }),
+        pdfPosition({ annotationId: 101, pos0: '{"page":0,"rect":{"x":0.1,"y":0.1,"width":0.2,"height":0.05},"rects":[]}', pos1: null }),
+      ]);
+
+      const response = await service.exchange(makeUser(), { ...makeExchangeDto([makeBook()]), pdfAdds: true });
+
+      expect(response.results[0].toApply.add).toEqual([]);
+      expect(response.results[0].skippedNoPosition).toBe(2);
+    });
+
+    it('keeps plugins that did not opt in on reflowable positions only', async () => {
+      pdfMatch();
+      annotationSync.computePushDown.mockResolvedValue({ adds: [makeAnnotationRow()], edits: [], deletes: [], more: false });
+      annotationSync.findPositions.mockResolvedValue([pdfPosition()]);
+
+      const response = await service.exchange(makeUser(), makeExchangeDto([makeBook()]));
+
+      expect(annotationSync.computePushDown).toHaveBeenCalledWith(7, 'koreader', expect.any(String), 20, 100, undefined);
+      expect(response.results[0].toApply.add).toEqual([]);
+    });
+
+    it('does not use page positions for an EPUB copy even when the plugin can place them', async () => {
+      annotationSync.computePushDown.mockResolvedValue({ adds: [], edits: [], deletes: [], more: false });
+
+      await service.exchange(makeUser(), { ...makeExchangeDto([makeBook()]), pdfAdds: true });
+
+      expect(annotationSync.computePushDown).toHaveBeenCalledWith(7, 'koreader', expect.any(String), 20, 100, undefined);
+    });
+
+    it('asks for pending PDF books by their file', async () => {
+      koreaderRepo.resolveBookFilesByHashes.mockResolvedValue(
+        new Map([
+          [HASH_A, { bookFileId: 10, bookId: 20, libraryId: 1, format: 'pdf' }],
+          [HASH_B, { bookFileId: 11, bookId: 21, libraryId: 1, format: 'epub' }],
+        ]),
+      );
+      annotationSync.findPendingDeviceBooks = vi.fn().mockResolvedValue(new Set());
+
+      await service.pendingBooks(makeUser(), {
+        deviceId: 'device-1',
+        deviceModel: 'Kindle',
+        pluginVersion: '0.4.0',
+        hashes: [HASH_A, HASH_B],
+        pdfAdds: true,
+      });
+
+      expect(annotationSync.findPendingDeviceBooks).toHaveBeenCalledWith(
+        expect.any(Number),
+        'koreader',
+        [
+          { deviceId: exchangeDeviceId('device-1', HASH_A), bookId: 20, pdfFileId: 10 },
+          { deviceId: exchangeDeviceId('device-1', HASH_B), bookId: 21 },
+        ],
+        'xpointer',
+        positionConverter.version,
+      );
+    });
+  });
+
   it('converts a mixed PDF+CFI annotation via its CFI instead of skipping it', async () => {
     annotationSync.computePushDown.mockResolvedValue({ adds: [makeAnnotationRow()], edits: [], deletes: [], more: false });
     annotationSync.findPositions.mockResolvedValue([

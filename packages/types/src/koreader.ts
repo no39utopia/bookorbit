@@ -606,7 +606,8 @@ export type KoreaderPluginCapability =
   | "catalogPublishedSort"
   | "sidecarState"
   | "annotationPendingBooks"
-  | "catalogBooksQuery";
+  | "catalogBooksQuery"
+  | "pdfAnnotationPush";
 
 export interface KoreaderPluginVersionInfo {
   pluginVersion: string;
