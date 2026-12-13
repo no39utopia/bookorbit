@@ -675,7 +675,8 @@ export type KoreaderPluginCapability =
   | "annotationExchangeLongText"
   | "catalogBooksQuery"
   | "catalogDeviceBooks"
-  | "bookStateEditTimes";
+  | "bookStateEditTimes"
+  | "pdfAnnotationPush";
 
 export interface KoreaderPluginVersionInfo {
   pluginVersion: string;

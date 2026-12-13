@@ -40,6 +40,7 @@ const SERVER_CAPABILITIES: readonly KoreaderPluginCapability[] = [
   'catalogBooksQuery',
   'catalogDeviceBooks',
   'bookStateEditTimes',
+  'pdfAnnotationPush',
 ];
 
 @Injectable()

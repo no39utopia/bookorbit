@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'crypto';
 
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
 import type { AnnotationDeviceContent, AnnotationRow, AnnotationSyncStateRow } from '../../db/schema';
-import type { AnnotationPositionFormat, AnnotationStyle, AnnotationSyncSource } from './annotation.constants';
+import type { AddPositionScope, AnnotationPositionFormat, AnnotationStyle, AnnotationSyncSource } from './annotation.constants';
 import {
   applyDeviceColor,
   applyDeviceStyle,
@@ -767,7 +767,7 @@ export class AnnotationSyncService {
   findPendingDeviceBooks(
     userId: number,
     source: AnnotationSyncSource,
-    pairs: { deviceId: string; bookId: number; bookFileId: number }[],
+    pairs: { deviceId: string; bookId: number; bookFileId: number; pdfFileId?: number }[],
     devicePositionFormat: AnnotationPositionFormat,
     converterVersion: number,
   ): Promise<Set<string>> {
@@ -781,6 +781,7 @@ export class AnnotationSyncService {
     bookId: number,
     limit: number,
     target?: XpointerConversionTarget,
+    addScope?: AddPositionScope,
   ): Promise<PushDownSets> {
     const deletesRaw = await this.syncRepo.findDeleteCandidates(userId, source, deviceId, bookId, limit + 1);
     const deletes = deletesRaw.slice(0, limit);
@@ -790,9 +791,10 @@ export class AnnotationSyncService {
     const edits = editsRaw.slice(0, Math.max(remaining, 0));
     remaining -= edits.length;
 
-    const requiredAddFormats: AnnotationPositionFormat[] | undefined = source === 'koreader' ? ['xpointer', 'cfi'] : undefined;
+    const positionScope: AddPositionScope | undefined =
+      addScope ?? (source === 'koreader' ? { kind: 'formats', formats: ['xpointer', 'cfi'] } : undefined);
     const addsRaw =
-      remaining > 0 ? await this.syncRepo.findAddCandidates(userId, source, deviceId, bookId, remaining + 1, requiredAddFormats, target) : [];
+      remaining > 0 ? await this.syncRepo.findAddCandidates(userId, source, deviceId, bookId, remaining + 1, positionScope, target) : [];
     const adds = addsRaw.slice(0, Math.max(remaining, 0));
 
     const more = deletesRaw.length > deletes.length || editsRaw.length > edits.length || addsRaw.length > adds.length;

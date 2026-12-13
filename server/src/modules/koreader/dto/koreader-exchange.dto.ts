@@ -70,6 +70,14 @@ export class AnnotationPendingDto extends PluginDeviceDto {
   @IsString({ each: true })
   @Matches(MD5_HEX, { each: true })
   hashes!: string[];
+
+  /**
+   * True when the plugin can place PDF highlights by page position. Older plugins omit it and
+   * keep receiving only reflowable (xpointer) highlights, which is all they can apply.
+   */
+  @IsOptional()
+  @IsBoolean()
+  pdfAdds?: boolean;
 }
 
 export class AnnotationExchangeDto extends PluginDeviceDto {
@@ -79,6 +87,14 @@ export class AnnotationExchangeDto extends PluginDeviceDto {
   @ValidateNested({ each: true })
   @Type(() => ExchangeBookDto)
   books!: ExchangeBookDto[];
+
+  /**
+   * True when the plugin can place PDF highlights by page position. Older plugins omit it and
+   * keep receiving only reflowable (xpointer) highlights, which is all they can apply.
+   */
+  @IsOptional()
+  @IsBoolean()
+  pdfAdds?: boolean;
 }
 
 export class ExchangeAckAppliedDto {

@@ -1,9 +1,9 @@
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import { and, eq } from 'drizzle-orm';
 
 import * as schema from '../src/db/schema';
 import { exchangeDeviceId } from '../src/common/utils/koreader-exchange-device.utils';
-import { createEpubFixture, createZipArchiveFixture } from './e2e/reader-state-isolation/reader-state-isolation-fixture-builder';
+import { createEpubFixture, createPdfFixture, createZipArchiveFixture } from './e2e/reader-state-isolation/reader-state-isolation-fixture-builder';
 import {
   authHeader,
   closeReaderStateIsolationE2EContext,
@@ -730,6 +730,79 @@ describe('KOReader annotation exchange (e2e)', { timeout: 120_000 }, () => {
     await deliverEverything();
     expect(await pending()).toEqual([]);
   });
+  it('sends a KOReader PDF highlight to another device reading the same PDF once it can place page positions', async () => {
+    const PDF_DEVICE_ID = 'e2e-device-0005';
+    const PDF_READER_ID = 'e2e-device-0006';
+    const pdfPath = await createPdfFixture(library.folderPath, `exchange-${randomUUID()}.pdf`, `Exchange PDF ${randomUUID()}`);
+    await triggerAndWaitForLibraryScan(ctx, library.libraryId);
+    const pdf = await locateBookByAbsolutePath(ctx, pdfPath);
+    const [pdfRow] = await ctx.db
+      .select({ fileHash: schema.bookFiles.fileHash })
+      .from(schema.bookFiles)
+      .where(eq(schema.bookFiles.id, pdf.bookFileId));
+    const pdfHash = pdfRow!.fileHash!;
+    const pos0 = '{"page":1,"x":40.00,"y":30.50}';
+    const pos1 = '{"page":1,"x":160.25,"y":30.50}';
+
+    const upload = await exchange(
+      [
+        {
+          hash: pdfHash,
+          keys: [],
+          keysComplete: false,
+          changes: [
+            { datetime: '2026-06-02 09:00:00', drawer: 'lighten', color: 'yellow', text: 'metadata write', pageno: 1, posFormat: 'pdf', pos0, pos1 },
+          ],
+        },
+      ],
+      PDF_DEVICE_ID,
+    );
+    expect(upload.results[0].applied.created).toBe(1);
+
+    const pending = async (pdfAdds: boolean) => {
+      const response = await ctx.app.inject({
+        method: 'POST',
+        url: '/api/v1/koreader/plugin/annotations/pending',
+        headers: deviceHeaders(),
+        payload: { deviceId: PDF_READER_ID, deviceModel: 'E2E', pluginVersion: '0.4.0', hashes: [pdfHash], ...(pdfAdds ? { pdfAdds } : {}) },
+      });
+      expect(response.statusCode).toBe(201);
+      return (response.json() as { pending: string[] }).pending;
+    };
+    expect(await pending(false)).toEqual([]);
+    expect(await pending(true)).toEqual([pdfHash.toLowerCase()]);
+
+    const legacy = await exchange([{ hash: pdfHash, keys: [], keysComplete: false, changes: [] }], PDF_READER_ID);
+    expect(legacy.results[0].toApply.add).toEqual([]);
+
+    const pull = await exchange([{ hash: pdfHash, keys: [], keysComplete: false, changes: [] }], PDF_READER_ID, { pdfAdds: true });
+    const add = pull.results[0].toApply.add[0];
+    expect(pull.results[0].toApply.add).toHaveLength(1);
+    expect(add).toMatchObject({ datetime: '2026-06-02 09:00:00', posFormat: 'pdf', pos0, pos1, pageno: 1, text: 'metadata write' });
+
+    const ack = await exchangeAck(
+      [{ hash: pdfHash, applied: [{ serverId: add.serverId, version: add.version, status: 'applied', verified: true, pos0, pos1 }], deleted: [] }],
+      PDF_READER_ID,
+    );
+    expect(ack.results[0].acked).toBe(1);
+
+    const after = await exchange(
+      [
+        {
+          hash: pdfHash,
+          keys: [{ k: createHash('md5').update(`2026-06-02 09:00:00|${pos0}`).digest('hex'), dt: '2026-06-02 09:00:00' }],
+          keysComplete: true,
+          changes: [],
+        },
+      ],
+      PDF_READER_ID,
+      { pdfAdds: true },
+    );
+    expect(after.results[0].toApply.add).toEqual([]);
+    expect(after.results[0].applied.deviceDeleted).toBe(0);
+    expect(await pending(true)).toEqual([]);
+  });
+
   it('names the device behind a highlight in its sync detail', async () => {
     const NAMED_DEVICE_ID = 'e2e-device-0005';
     const made = await exchange(

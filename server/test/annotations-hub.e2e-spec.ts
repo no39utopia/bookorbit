@@ -531,7 +531,10 @@ describe('Annotations hub (e2e)', { timeout: 120_000 }, () => {
       expect(await achievements.hasAnyDayWithAnnotationCount(reader.userId, null, 1)).toBe(false);
 
       const sync = ctx.app.get(AnnotationSyncRepository, { strict: false });
-      const offered = await sync.findAddCandidates(reader.userId, 'koreader', 'device', walden.bookId, 10, ['xpointer', 'cfi']);
+      const offered = await sync.findAddCandidates(reader.userId, 'koreader', 'device', walden.bookId, 10, {
+        kind: 'formats',
+        formats: ['xpointer', 'cfi'],
+      });
       expect(offered.map((row) => row.text)).toEqual(['I wished to live deliberately', 'Simplify, simplify.']);
     });
 
