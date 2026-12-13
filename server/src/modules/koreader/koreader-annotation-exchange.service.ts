@@ -13,6 +13,7 @@ import type { AnnotationExchangeAckDto, AnnotationExchangeDto, AnnotationPending
 import type { KoreaderAnnotationDto } from './dto';
 import { KoreaderRepository } from './koreader.repository';
 import { exchangeDeviceId } from '../../common/utils/koreader-exchange-device.utils';
+import { KOREADER_PDF_POSITION_PATTERN, type AddPositionScope } from '../annotation/annotation.constants';
 
 const EXCHANGE_EVENT = 'koreader.annotation_exchange';
 const ACK_EVENT = 'koreader.annotation_exchange_ack';
@@ -25,6 +26,16 @@ const DEVICE_CLOCK_TOLERANCE_MS = 60_000;
 const DEVICE_DATETIME_FORMAT = 'yyyy-MM-dd HH:mm:ss';
 
 type DevicePositionsByFormat = { pdf?: AnnotationPosition; xpointer?: AnnotationPosition; cfi?: AnnotationPosition };
+
+const KOREADER_PDF_POSITION = new RegExp(KOREADER_PDF_POSITION_PATTERN);
+
+/**
+ * The PDF file whose page positions this device can place, when it can place any. KOReader page
+ * positions are coordinates in one file, so they go only to a device holding that same file.
+ */
+function devicePdfFileId(pdfAdds: boolean | undefined, match: { bookFileId: number; format: string | null }): number | null {
+  return pdfAdds === true && match.format?.toLowerCase() === 'pdf' ? match.bookFileId : null;
+}
 
 export function parseKoreaderSourceCreatedAt(datetime: string, timeZone: string): Date | null {
   try {
@@ -156,6 +167,7 @@ export class KoreaderAnnotationExchangeService {
           book,
           deviceClockOffsetMs,
           timeZone,
+          devicePdfFileId(dto.pdfAdds, match),
         );
         pushedTotal += result.toApply.add.length + result.toApply.edit.length + result.toApply.delete.length;
         results.push(result);
@@ -186,12 +198,13 @@ export class KoreaderAnnotationExchangeService {
     const pairs = hashes.flatMap((hash) => {
       const match = matches.get(hash);
       if (!match || match.progressCompatible === false) return [];
-      return [{ hash, deviceId: exchangeDeviceId(dto.deviceId, hash), bookId: match.bookId }];
+      const pdfFileId = devicePdfFileId(dto.pdfAdds, match);
+      return [{ hash, deviceId: exchangeDeviceId(dto.deviceId, hash), bookId: match.bookId, ...(pdfFileId !== null ? { pdfFileId } : {}) }];
     });
     const pendingKeys = await this.annotationSync.findPendingDeviceBooks(
       user.id,
       'koreader',
-      pairs.map(({ deviceId, bookId }) => ({ deviceId, bookId })),
+      pairs.map(({ deviceId, bookId, pdfFileId }) => ({ deviceId, bookId, ...(pdfFileId !== undefined ? { pdfFileId } : {}) })),
       'xpointer',
       this.positionConverter.version,
     );
@@ -292,6 +305,7 @@ export class KoreaderAnnotationExchangeService {
     book: ExchangeBookDto,
     deviceClockOffsetMs: number | null,
     timeZone: string,
+    pdfFileId: number | null,
   ): Promise<ExchangeBookResult> {
     const presentKeys = book.keys.map((entry) => ({
       ...entry,
@@ -326,7 +340,8 @@ export class KoreaderAnnotationExchangeService {
       deviceDeleted = await this.annotationSync.detectDeviceDeletions({ userId, source: 'koreader', deviceId, bookId, presentKeys });
     }
 
-    const pushDown = await this.annotationSync.computePushDown(userId, 'koreader', deviceId, bookId, PUSH_DOWN_PAGE);
+    const addScope: AddPositionScope | undefined = pdfFileId !== null ? { kind: 'koreaderPdf', bookFileId: pdfFileId } : undefined;
+    const pushDown = await this.annotationSync.computePushDown(userId, 'koreader', deviceId, bookId, PUSH_DOWN_PAGE, addScope);
 
     const deleteEntries: ExchangeDeleteEntry[] = pushDown.deletes.map(({ state, annotation }) => ({
       serverId: annotation.id,
@@ -350,6 +365,7 @@ export class KoreaderAnnotationExchangeService {
       bookFileId,
       [...epubEdits.map(({ annotation }) => annotation), ...unverifiedAdds, ...pushDown.adds],
       deviceClockOffsetMs,
+      pdfFileId,
     );
     const projectedEdits = new Map(built.addEntries.filter((entry) => projectedEditIds.has(entry.serverId)).map((entry) => [entry.serverId, entry]));
     const addEntries = built.addEntries.filter((entry) => !projectedEditIds.has(entry.serverId));
@@ -393,10 +409,12 @@ export class KoreaderAnnotationExchangeService {
     bookFileId: number,
     adds: AnnotationRow[],
     deviceClockOffsetMs: number | null,
+    pdfFileId: number | null = null,
   ): Promise<{ addEntries: ExchangeAddEntry[]; skippedNoPosition: number; conversionDeferred: boolean }> {
     if (adds.length === 0) return { addEntries: [], skippedNoPosition: 0, conversionDeferred: false };
 
     const positions = await this.loadDevicePositions(adds);
+    if (pdfFileId !== null) return this.buildPdfAddEntries(userId, bookId, adds, positions, pdfFileId, deviceClockOffsetMs);
     const converterVersion = this.positionConverter.version;
 
     const pushable: { annotation: AnnotationRow; position: Pick<AnnotationPosition, 'format' | 'pos0' | 'pos1' | 'extras'> }[] = [];
@@ -470,6 +488,50 @@ export class KoreaderAnnotationExchangeService {
     }));
 
     return { addEntries, skippedNoPosition, conversionDeferred: conversionDeferred && converted.size > 0 };
+  }
+
+  /**
+   * Add entries for a device reading the PDF itself: each highlight goes down with the page
+   * position KOReader recorded in this file. Anything else (an EPUB highlight, a web PDF rect,
+   * a position in another file) has nothing this device can place and is skipped.
+   */
+  private async buildPdfAddEntries(
+    userId: number,
+    bookId: number,
+    adds: AnnotationRow[],
+    positions: Map<number, DevicePositionsByFormat>,
+    pdfFileId: number,
+    deviceClockOffsetMs: number | null,
+  ): Promise<{ addEntries: ExchangeAddEntry[]; skippedNoPosition: number; conversionDeferred: boolean }> {
+    const pushable: { annotation: AnnotationRow; position: AnnotationPosition }[] = [];
+    for (const annotation of adds) {
+      const position = positions.get(annotation.id)?.pdf;
+      if (position?.pos0 && position.bookFileId === pdfFileId && KOREADER_PDF_POSITION.test(position.pos0)) {
+        pushable.push({ annotation, position });
+      }
+    }
+    const datetimes = await this.annotationSync.ensureDeviceCreatedAtMany(
+      userId,
+      bookId,
+      pushable.map(({ annotation }) => annotation),
+      deviceClockOffsetMs ?? 0,
+    );
+    const addEntries = pushable.map(({ annotation, position }) => ({
+      serverId: annotation.id,
+      version: annotation.version,
+      datetime: datetimes.get(annotation.id)!,
+      datetimeUpdated: this.addDatetimeUpdated(annotation, datetimes.get(annotation.id)!, deviceClockOffsetMs),
+      drawer: drawerFromStyle(annotation.style),
+      color: koreaderColorFromHex(annotation.color),
+      text: annotation.text,
+      note: annotation.note,
+      chapter: annotation.chapterTitle,
+      posFormat: 'pdf' as const,
+      pos0: position.pos0!,
+      pos1: position.pos1,
+      pageno: ((position.extras as { pageno?: number } | null)?.pageno ?? null) as number | null,
+    }));
+    return { addEntries, skippedNoPosition: adds.length - pushable.length, conversionDeferred: false };
   }
 
   private async loadDevicePositions(adds: AnnotationRow[]): Promise<Map<number, DevicePositionsByFormat>> {
