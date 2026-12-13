@@ -89,7 +89,7 @@ The plugin follows KOReader's interface language. Its translations live in this 
 ## Limitations
 
 - Web highlight changes reach a closed book only via a manual sweep or its next open.
-- Web-created PDF highlights aren't supported (device PDF highlights sync up but aren't drawn over the PDF).
+- PDF highlights made in KOReader reach other KOReader devices holding the same PDF file. Web-created PDF highlights aren't supported on devices (they are not drawn over the PDF), and a highlight across pages reaches a closed book only when it is next opened.
 - Books with reading stats but no sidecar path sync reading time only, until the full sweep covers them.
 - PDF bookmarks don't sync in either direction (the web has no PDF bookmark surface).
 - A device clock far in the past can delay edit detection for web-modified highlights.

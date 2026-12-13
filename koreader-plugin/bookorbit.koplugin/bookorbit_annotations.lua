@@ -16,6 +16,10 @@ Apply modes:
   uses, so KOReader re-validates and re-sorts on next open.
 - skip: upload-only (suspend path); pending server changes stay queued because
   no ack is sent for them.
+
+PDF highlights arrive with the page position KOReader recorded in the same
+file, so they are placed as they are. A highlight across pages needs the open
+document to rebuild its per-page parts and waits for the book to be opened.
 ]]
 
 local DocSettings = require("docsettings")
@@ -212,6 +216,71 @@ end
 
 local ackApplied
 local applyEditFields
+
+-- Reads the canonical page position BookOrbitSidecar.serializePos wrote.
+local function parsePagePos(value)
+    if type(value) ~= "string" then return nil end
+    local page, x, y = value:match('^{"page":(%-?%d+),"x":(%-?[%d%.]+),"y":(%-?[%d%.]+)}$')
+    if not page then return nil end
+    return { page = tonumber(page), x = tonumber(x), y = tonumber(y) }
+end
+
+-- The KOReader item for a page-position highlight, shaped as
+-- ReaderHighlight:saveHighlight builds one, or nil when it cannot be placed.
+local function pageItem(entry, page_count)
+    local pos0 = parsePagePos(entry.pos0)
+    local pos1 = parsePagePos(entry.pos1 or entry.pos0)
+    if not pos0 or not pos1 or pos0.page < 1 or pos1.page < pos0.page then return nil end
+    if type(page_count) == "number" and pos1.page > page_count then return nil end
+    return {
+        datetime = entry.datetime,
+        datetime_updated = entry.datetimeUpdated,
+        drawer = entry.drawer,
+        color = entry.color,
+        text = entry.text,
+        note = entry.note,
+        chapter = entry.chapter,
+        page = pos0.page,
+        pos0 = pos0,
+        pos1 = pos1,
+    }
+end
+BookOrbitAnnotations.pageItem = pageItem
+
+-- A highlight across pages is drawn from one part per page, which only the
+-- open document can work out (KOReader does the same when extending one).
+local function addPageParts(ui, item)
+    if item.pos0.page == item.pos1.page then return true end
+    if not (ui.highlight and ui.highlight.getExtendedHighlightPage) then return false end
+    local configurable = ui.document.configurable
+    local text_wrap = configurable and configurable.text_wrap
+    if configurable then configurable.text_wrap = 0 end
+    local ext = {}
+    local ok = pcall(function()
+        for page = item.pos0.page, item.pos1.page do
+            local part = ui.highlight:getExtendedHighlightPage(item.pos0, item.pos1, page)
+            ext[page] = { pos0 = part.pos0, pos1 = part.pos1, pboxes = part.pboxes }
+        end
+    end)
+    if configurable then configurable.text_wrap = text_wrap end
+    if not ok then return false end
+    item.ext = ext
+    return true
+end
+
+local function pageCount(document)
+    if not document or not document.getPageCount then return nil end
+    local ok, count = pcall(document.getPageCount, document)
+    return ok and count or nil
+end
+
+local function ackPage(entry, item)
+    return ackApplied(entry, {
+        verified = true,
+        pos0 = BookOrbitSidecar.serializePos(item.pos0),
+        pos1 = BookOrbitSidecar.serializePos(item.pos1),
+    })
+end
 
 local function normalizePos(pos)
     if type(pos) ~= "string" then return "" end
@@ -482,7 +551,15 @@ function BookOrbitAnnotations.applyLive(ui, to_apply)
     for _, entry in ipairs(to_apply.add or {}) do
         local existing_index, existing_annotation = lookup:find(entry)
         lookup:claim(existing_annotation, entry)
-        if existing_index then
+        if existing_index and type(existing_annotation.pos0) == "table" then
+            -- Already here (it was made on this device or applied before): only the fields change.
+            applyIdentityFields(existing_annotation, entry)
+            lookup:invalidate()
+            ui:handleEvent(Event:new("AnnotationsModified", { existing_annotation, index_modified = lookup:find(entry) or existing_index }))
+            touched = touched + 1
+            addApplied(stamps, existing_annotation)
+            table.insert(applied, ackPage(entry, existing_annotation))
+        elseif existing_index then
             local verified, corrected = updateVerifiedRange(ui, existing_annotation, entry)
             if verified then
                 applyIdentityFields(existing_annotation, entry)
@@ -497,8 +574,31 @@ function BookOrbitAnnotations.applyLive(ui, to_apply)
             else
                 table.insert(applied, ackApplied(entry, { failed = true }))
             end
+        elseif entry.posFormat == "pdf" and ui.paging then
+            local item = pageItem(entry, pageCount(document))
+            if not item or not addPageParts(ui, item) then
+                logger.dbg("BookOrbit: page highlight cannot be placed:", entry.serverId)
+                table.insert(applied, ackApplied(entry, { failed = true }))
+            else
+                if ui.highlight and ui.highlight.writePdfAnnotation then
+                    pcall(ui.highlight.writePdfAnnotation, ui.highlight, "save", item)
+                end
+                local index = ui.annotation:addItem(item)
+                lookup:noteAppended(item)
+                lookup:claim(item, entry)
+                if ui.view and ui.view.footer and ui.view.footer.maybeUpdateFooter then
+                    pcall(ui.view.footer.maybeUpdateFooter, ui.view.footer)
+                end
+                ui:handleEvent(Event:new("AnnotationsModified", {
+                    item,
+                    nb_highlights_added = 1,
+                    index_modified = index,
+                }))
+                touched = touched + 1
+                addApplied(stamps, item)
+                table.insert(applied, ackPage(entry, item))
+            end
         elseif entry.posFormat ~= "xpointer" or not ui.rolling then
-            -- PDF adds from the web are out of scope; never expected here.
             table.insert(applied, ackApplied(entry, { failed = true }))
         else
             local pos0, pos1 = entry.pos0, entry.pos1
@@ -622,7 +722,29 @@ function BookOrbitAnnotations.applySidecar(file, to_apply)
     local deleted_touched = 0
 
     for _, entry in ipairs(to_apply.add or {}) do
-        if entry.posFormat ~= "xpointer" then
+        if entry.posFormat == "pdf" then
+            local existing_index, existing = lookup:find(entry)
+            lookup:claim(existing, entry)
+            local item = not existing_index and pageItem(entry) or nil
+            if existing_index and type(existing.pos0) == "table" then
+                local previous_datetime, previous_range = lookup:identityOf(existing)
+                applyIdentityFields(existing, entry)
+                lookup:noteMutated(existing, previous_datetime, previous_range)
+                touched = touched + 1
+                addApplied(stamps, existing)
+                table.insert(applied, ackPage(entry, existing))
+            elseif item and item.pos0.page == item.pos1.page then
+                table.insert(annotations, item)
+                lookup:noteAppended(item)
+                lookup:claim(item, entry)
+                touched = touched + 1
+                addApplied(stamps, item)
+                table.insert(applied, ackPage(entry, item))
+            else
+                -- Across pages, or not a page position: left for the open book.
+                table.insert(applied, ackApplied(entry, { failed = true }))
+            end
+        elseif entry.posFormat ~= "xpointer" then
             table.insert(applied, ackApplied(entry, { failed = true }))
         else
             local existing_index, existing = lookup:find(entry)
