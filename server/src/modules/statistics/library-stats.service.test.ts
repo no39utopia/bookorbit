@@ -170,6 +170,19 @@ describe('LibraryStatsService', () => {
     await expect(service.getPublished(reader(), {})).resolves.toMatchObject({ totalBooks: 2, libraryIds: [1] });
   });
 
+  it('drops a revoked library from a fresh card without waiting for it to expire', async () => {
+    const { service, repo, libraryScope, queryBuilder } = makeService();
+    queryBuilder.buildWhere.mockImplementation((_filter, options: { accessibleLibraryIds: number[] }) =>
+      sql.raw(`scope ${options.accessibleLibraryIds.join(',')}`),
+    );
+    repo.scopeSummary.mockResolvedValueOnce(summaryOf({ books: 9 })).mockResolvedValue(summaryOf({ books: 2 }));
+
+    await expect(service.getPublished(reader(), {})).resolves.toMatchObject({ totalBooks: 9, libraryIds: [1, 2] });
+    libraryScope.visibleIds.mockResolvedValue([1]);
+
+    await expect(service.getPublished(reader(), {})).resolves.toMatchObject({ totalBooks: 2, libraryIds: [1] });
+  });
+
   it('runs a pass several cards read once for all of them', async () => {
     const { service, repo } = makeService();
     repo.topGenres.mockResolvedValue({ genres: [], total: 0 });
