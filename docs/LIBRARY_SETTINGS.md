@@ -12,7 +12,7 @@ BookOrbit resolves settings in this order where applicable.
 2. The personal default of its configured owner.
 3. The instance default.
 
-For a new library, BookOrbit records the creator as its configuration owner. Migration 0180 records the existing owner for legacy libraries with exactly one owner. Legacy libraries with zero or multiple owners use instance defaults. Adding another owner leaves the original configuration scope in place. If the configured owner’s owner grant is removed or the account is deleted, the library falls back to instance defaults. Deactivation preserves the binding and owner grant. BookOrbit does not automatically select a replacement configuration owner.
+For a new library, BookOrbit records the creator as its configuration owner. Migration 0185 records the existing owner for legacy libraries with exactly one owner. Legacy libraries with zero or multiple owners use instance defaults. Adding another owner leaves the original configuration scope in place. If the configured owner’s owner grant is removed or the account is deleted, the library falls back to instance defaults. Deactivation preserves the binding and owner grant. BookOrbit does not automatically select a replacement configuration owner.
 
 Interactive metadata operations associated with a book and background enrichment associated with a library both use the library’s configuration scope. An interactive provider search without a book uses the authenticated account’s settings. An unattended job without a library uses instance defaults.
 
@@ -32,12 +32,12 @@ Personal mode supports scanning owned libraries and adjusting their automatic me
 
 Use BookOrbit's migration runner during an upgrade. Earlier fork builds recorded the
 configuration-owner column under numbers upstream later reused: the original fork's 0145, the
-2026-11-21 build's 0162 and the v3.11.0 build's 0179. The runner recognizes each exact ledger
-identity (hash and timestamp), checks the configuration-owner foreign key (and, for 0145, the
-shared migration base), and removes that entry so the pending upstream migrations run. Migration
-0180 then finds the column already present and preserves existing bindings, including unbound
-libraries. The runner reports an error if an old entry and the schema disagree. When a future
-upstream release claims 0180, renumber the fork migration, change its leading comment so its hash
+2026-11-21 build's 0162, the v3.11.0 build's 0179 and the v3.12.0 builds' 0180. The runner
+recognizes each exact ledger identity (hash and timestamp), checks the configuration-owner foreign
+key (and, for 0145, the shared migration base), and removes that entry so the pending upstream
+migrations run. Migration 0185 then finds the column already present and preserves existing
+bindings, including unbound libraries. The runner reports an error if an old entry and the schema
+disagree. When a future upstream release claims 0185, renumber the fork migration, change its leading comment so its hash
 changes, and add the deployed identity to `SUPERSEDED_FORK_ENTRIES` in
 `server/src/scripts/library-ownership-migration-compatibility.ts`.
 
