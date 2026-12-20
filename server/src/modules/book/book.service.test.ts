@@ -5178,7 +5178,7 @@ describe('BookService', () => {
 
       await service.bulkClearCawpile([3, 5, 3], user);
 
-      expect(access).toHaveBeenCalledWith([3, 5], user, 'viewer', user.contentFilters);
+      expect(access).toHaveBeenCalledWith([3, 5], user, 'viewer', undefined, user.contentFilters);
       expect(bookRepo.bulkClearCawpile).toHaveBeenCalledWith([3], 42);
       expect(bookRepo.bulkSetRating).not.toHaveBeenCalled();
       expect(achievementEvents.emit).not.toHaveBeenCalled();
