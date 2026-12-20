@@ -5,9 +5,7 @@
     "methodName": "setLibraries",
     "httpMethod": "PUT",
     "path": "/users/:id/libraries",
-    "permissions": [
-      "Permission.ManageUsers"
-    ],
+    "permissions": ["Permission.ManageUsers"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -20,9 +18,7 @@
     "methodName": "adminResetPassword",
     "httpMethod": "POST",
     "path": "/users/:id/reset-password",
-    "permissions": [
-      "Permission.ManageUsers"
-    ],
+    "permissions": ["Permission.ManageUsers"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -35,9 +31,7 @@
     "methodName": "unlockUser",
     "httpMethod": "POST",
     "path": "/users/:id/unlock",
-    "permissions": [
-      "Permission.ManageUsers"
-    ],
+    "permissions": ["Permission.ManageUsers"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -50,58 +44,6 @@
     "methodName": "getSummary",
     "httpMethod": "GET",
     "path": "/user-statistics/summary",
-    "permissions": [],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "read"
-  },
-  {
-    "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
-    "className": "UserStatisticsController",
-    "methodName": "getDailyReading",
-    "httpMethod": "GET",
-    "path": "/user-statistics/daily-reading",
-    "permissions": [],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "read"
-  },
-  {
-    "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
-    "className": "UserStatisticsController",
-    "methodName": "getReadingHeatmap",
-    "httpMethod": "GET",
-    "path": "/user-statistics/reading-heatmap",
-    "permissions": [],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "read"
-  },
-  {
-    "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
-    "className": "UserStatisticsController",
-    "methodName": "getPeakHours",
-    "httpMethod": "GET",
-    "path": "/user-statistics/peak-hours",
-    "permissions": [],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "read"
-  },
-  {
-    "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
-    "className": "UserStatisticsController",
-    "methodName": "getFavoriteDays",
-    "httpMethod": "GET",
-    "path": "/user-statistics/favorite-days",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -138,9 +80,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getCompletionTimeline",
+    "methodName": "getReadingYear",
     "httpMethod": "GET",
-    "path": "/user-statistics/completion-timeline",
+    "path": "/user-statistics/reading-year",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -151,9 +93,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getGoalTrajectory",
+    "methodName": "getReadingCalendar",
     "httpMethod": "GET",
-    "path": "/user-statistics/goal-trajectory",
+    "path": "/user-statistics/reading-calendar",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -164,9 +106,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getProgressFunnel",
+    "methodName": "getReadingDay",
     "httpMethod": "GET",
-    "path": "/user-statistics/progress-funnel",
+    "path": "/user-statistics/reading-day/:day",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -177,9 +119,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getCompletionLatency",
+    "methodName": "getReadingRhythm",
     "httpMethod": "GET",
-    "path": "/user-statistics/completion-latency",
+    "path": "/user-statistics/reading-rhythm",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -190,9 +132,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getGenreReadingTime",
+    "methodName": "getNightstand",
     "httpMethod": "GET",
-    "path": "/user-statistics/genre-reading-time",
+    "path": "/user-statistics/nightstand",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -203,9 +145,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getReadingPace",
+    "methodName": "getFinishedBooks",
     "httpMethod": "GET",
-    "path": "/user-statistics/reading-pace",
+    "path": "/user-statistics/finished-books",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -216,9 +158,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getReadingSurvival",
+    "methodName": "getGenreHours",
     "httpMethod": "GET",
-    "path": "/user-statistics/reading-survival",
+    "path": "/user-statistics/genre-hours",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -229,9 +171,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getCompletionRace",
+    "methodName": "getWhereYouStop",
     "httpMethod": "GET",
-    "path": "/user-statistics/completion-race",
+    "path": "/user-statistics/where-you-stop",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -242,9 +184,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getSessionArchetypes",
+    "methodName": "getStoppedBooks",
     "httpMethod": "GET",
-    "path": "/user-statistics/session-archetypes",
+    "path": "/user-statistics/where-you-stop/books",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -255,9 +197,9 @@
   {
     "file": "server/src/modules/user-statistics/user-statistics.controller.ts",
     "className": "UserStatisticsController",
-    "methodName": "getAuthorGenreChord",
+    "methodName": "getSessionLength",
     "httpMethod": "GET",
-    "path": "/user-statistics/author-genre-chord",
+    "path": "/user-statistics/session-length",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -271,9 +213,7 @@
     "methodName": "createCredentials",
     "httpMethod": "POST",
     "path": "/koreader/credentials",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -286,9 +226,7 @@
     "methodName": "updateCredentials",
     "httpMethod": "PATCH",
     "path": "/koreader/credentials",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -301,9 +239,7 @@
     "methodName": "deleteCredentials",
     "httpMethod": "DELETE",
     "path": "/koreader/credentials",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -316,9 +252,7 @@
     "methodName": "getCredentials",
     "httpMethod": "GET",
     "path": "/koreader/credentials",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -331,9 +265,7 @@
     "methodName": "getSyncStatus",
     "httpMethod": "GET",
     "path": "/koreader/sync-status",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -346,9 +278,7 @@
     "methodName": "getDevices",
     "httpMethod": "GET",
     "path": "/koreader/devices",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -361,9 +291,7 @@
     "methodName": "setDeviceName",
     "httpMethod": "PUT",
     "path": "/koreader/devices/:deviceId/name",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -376,9 +304,7 @@
     "methodName": "clearDeviceName",
     "httpMethod": "DELETE",
     "path": "/koreader/devices/:deviceId/name",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -391,9 +317,7 @@
     "methodName": "getBookProgress",
     "httpMethod": "GET",
     "path": "/koreader/books/:bookId/progress",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -406,9 +330,7 @@
     "methodName": "testConnection",
     "httpMethod": "POST",
     "path": "/koreader/test-connection",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -421,9 +343,7 @@
     "methodName": "list",
     "httpMethod": "GET",
     "path": "/notifications",
-    "permissions": [
-      "Permission.NotificationAccess"
-    ],
+    "permissions": ["Permission.NotificationAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -436,9 +356,7 @@
     "methodName": "getUnreadCount",
     "httpMethod": "GET",
     "path": "/notifications/unread-count",
-    "permissions": [
-      "Permission.NotificationAccess"
-    ],
+    "permissions": ["Permission.NotificationAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -451,9 +369,7 @@
     "methodName": "markAllAsRead",
     "httpMethod": "PATCH",
     "path": "/notifications/read-all",
-    "permissions": [
-      "Permission.NotificationAccess"
-    ],
+    "permissions": ["Permission.NotificationAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -466,9 +382,7 @@
     "methodName": "markAsRead",
     "httpMethod": "PATCH",
     "path": "/notifications/:id/read",
-    "permissions": [
-      "Permission.NotificationAccess"
-    ],
+    "permissions": ["Permission.NotificationAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -481,9 +395,7 @@
     "methodName": "dismiss",
     "httpMethod": "DELETE",
     "path": "/notifications/:id",
-    "permissions": [
-      "Permission.NotificationAccess"
-    ],
+    "permissions": ["Permission.NotificationAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -496,9 +408,7 @@
     "methodName": "clearAll",
     "httpMethod": "DELETE",
     "path": "/notifications",
-    "permissions": [
-      "Permission.NotificationAccess"
-    ],
+    "permissions": ["Permission.NotificationAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,

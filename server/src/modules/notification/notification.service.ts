@@ -4,7 +4,7 @@ import type { NotificationItem, NotificationPreferences } from '@bookorbit/types
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
 
 import { NotificationGateway } from './notification.gateway';
-import { NotificationRepository } from './notification.repository';
+import { NotificationRepository, type NotificationClearFilter } from './notification.repository';
 import type { NewNotification } from '../../db/schema';
 import { apiKeyCredentialOf, type RequestUser } from '../../common/types/request-user';
 
@@ -111,8 +111,8 @@ export class NotificationService {
     }
   }
 
-  async list(user: RequestUser, limit: number, offset: number) {
-    const { items, total } = await this.repo.findByUser(user.id, limit, offset, apiKeyCredentialOf(user)?.libraryIds);
+  async list(user: RequestUser, limit: number, offset: number, needsAttention = false) {
+    const { items, total } = await this.repo.findByUser(user.id, limit, offset, apiKeyCredentialOf(user)?.libraryIds, needsAttention);
     return { items: items.map((n) => this.toItem(n)), total };
   }
 
@@ -139,8 +139,9 @@ export class NotificationService {
     return deleted !== undefined;
   }
 
-  async clearAll(user: RequestUser): Promise<void> {
-    const scopes = await this.repo.deleteAllForUser(user.id, apiKeyCredentialOf(user)?.libraryIds);
+  async clearAll(user: RequestUser, filter: NotificationClearFilter = {}): Promise<void> {
+    const scopes = await this.repo.deleteAllForUser(user.id, apiKeyCredentialOf(user)?.libraryIds, filter);
+    // Open tabs reload on refresh, which covers a partial clear as well as a full one.
     void this.gateway.emitRefresh(user.id, scopes);
   }
 

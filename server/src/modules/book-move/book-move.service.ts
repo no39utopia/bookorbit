@@ -779,6 +779,7 @@ export class BookMoveService implements OnApplicationBootstrap {
         scope: { kind: 'user', userId },
         meta: {
           targetLibraryId: target.libraryId,
+          targetLibraryName: target.libraryName,
           sourceLibraryIds: sourceLibraryIds.length ? sourceLibraryIds : [target.libraryId],
           moved: movedCount,
           failed,

@@ -44,9 +44,7 @@
     "methodName": "listProviderRuntime",
     "httpMethod": "GET",
     "path": "/metadata-fetch/providers/runtime",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -202,15 +200,11 @@
     "methodName": "updateWeights",
     "httpMethod": "PATCH",
     "path": "/metadata-score/weights",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -219,15 +213,11 @@
     "methodName": "recalculate",
     "httpMethod": "POST",
     "path": "/metadata-score/recalculate",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -236,15 +226,11 @@
     "methodName": "getRecalculationStatus",
     "httpMethod": "GET",
     "path": "/metadata-score/recalculate/status",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -253,9 +239,7 @@
     "methodName": "findAll",
     "httpMethod": "GET",
     "path": "/opds-users",
-    "permissions": [
-      "Permission.OpdsAccess"
-    ],
+    "permissions": ["Permission.OpdsAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -268,9 +252,7 @@
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/opds-users",
-    "permissions": [
-      "Permission.OpdsAccess"
-    ],
+    "permissions": ["Permission.OpdsAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -283,9 +265,7 @@
     "methodName": "update",
     "httpMethod": "PATCH",
     "path": "/opds-users/:id",
-    "permissions": [
-      "Permission.OpdsAccess"
-    ],
+    "permissions": ["Permission.OpdsAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -298,9 +278,7 @@
     "methodName": "delete",
     "httpMethod": "DELETE",
     "path": "/opds-users/:id",
-    "permissions": [
-      "Permission.OpdsAccess"
-    ],
+    "permissions": ["Permission.OpdsAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -317,10 +295,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -333,10 +308,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -349,26 +321,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
-    "apiKey": "public"
-  },
-  {
-    "file": "server/src/modules/opds/opds.controller.ts",
-    "className": "OpdsController",
-    "methodName": "smartScopes",
-    "httpMethod": "GET",
-    "path": "/opds/smart-scopes",
-    "permissions": [],
-    "libraryAccess": [],
-    "isPublic": true,
-    "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -381,10 +334,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -397,10 +347,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -413,10 +360,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -429,10 +373,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -445,10 +386,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -461,10 +399,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -477,10 +412,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -493,10 +425,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -509,10 +438,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "OpdsEnabledGuard",
-      "OpdsAuthGuard"
-    ],
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -626,21 +552,6 @@
     "httpMethod": "POST",
     "path": "/path",
     "permissions": [],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "write"
-  },
-  {
-    "file": "server/src/modules/path/path.controller.ts",
-    "className": "PathController",
-    "methodName": "adoptPersonalRoot",
-    "httpMethod": "POST",
-    "path": "/path/adopt-personal-root",
-    "permissions": [
-      "Permission.ManageLibraries"
-    ],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -920,14 +831,38 @@
     "methodName": "listFiles",
     "httpMethod": "GET",
     "path": "/book-dock/files",
-    "permissions": [
-      "Permission.BookDockAccess"
-    ],
+    "permissions": ["Permission.BookDockAccess"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
     "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/opds/opds.controller.ts",
+    "className": "OpdsController",
+    "methodName": "smartScopes",
+    "httpMethod": "GET",
+    "path": "/opds/smart-scopes",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": true,
+    "allowDefault": false,
+    "useGuards": ["OpdsEnabledGuard", "OpdsAuthGuard"],
+    "apiKey": "public"
+  },
+  {
+    "file": "server/src/modules/path/path.controller.ts",
+    "className": "PathController",
+    "methodName": "adoptPersonalRoot",
+    "httpMethod": "POST",
+    "path": "/path/adopt-personal-root",
+    "permissions": ["Permission.ManageLibraries"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
   },
   {
     "file": "server/src/modules/metadata-preferences/provider-config.controller.ts",

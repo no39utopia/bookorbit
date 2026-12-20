@@ -44,9 +44,7 @@
     "methodName": "refreshEnrichment",
     "httpMethod": "POST",
     "path": "/authors/:id/enrichment/refresh",
-    "permissions": [
-      "Permission.LibraryEditMetadata"
-    ],
+    "permissions": ["Permission.LibraryEditMetadata"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -59,9 +57,7 @@
     "methodName": "pinMetadataMatch",
     "httpMethod": "PUT",
     "path": "/authors/:id/metadata-match",
-    "permissions": [
-      "Permission.LibraryEditMetadata"
-    ],
+    "permissions": ["Permission.LibraryEditMetadata"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -74,9 +70,7 @@
     "methodName": "unpinMetadataMatch",
     "httpMethod": "DELETE",
     "path": "/authors/:id/metadata-match",
-    "permissions": [
-      "Permission.LibraryEditMetadata"
-    ],
+    "permissions": ["Permission.LibraryEditMetadata"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -89,9 +83,7 @@
     "methodName": "update",
     "httpMethod": "PATCH",
     "path": "/authors/:id",
-    "permissions": [
-      "Permission.LibraryEditMetadata"
-    ],
+    "permissions": ["Permission.LibraryEditMetadata"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -104,9 +96,7 @@
     "methodName": "merge",
     "httpMethod": "POST",
     "path": "/authors/merge",
-    "permissions": [
-      "Permission.LibraryEditMetadata"
-    ],
+    "permissions": ["Permission.LibraryEditMetadata"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -119,9 +109,7 @@
     "methodName": "delete",
     "httpMethod": "DELETE",
     "path": "/authors",
-    "permissions": [
-      "Permission.LibraryEditMetadata"
-    ],
+    "permissions": ["Permission.LibraryEditMetadata"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -134,15 +122,11 @@
     "methodName": "embedAll",
     "httpMethod": "POST",
     "path": "/books/embed-all",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -247,9 +231,7 @@
     "methodName": "embedAudioCover",
     "httpMethod": "POST",
     "path": "/books/:id/embed-audio-cover",
-    "permissions": [
-      "Permission.LibraryEditMetadata"
-    ],
+    "permissions": ["Permission.LibraryEditMetadata"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -812,6 +794,32 @@
   {
     "file": "server/src/modules/book/book.controller.ts",
     "className": "BookController",
+    "methodName": "saveCawpile",
+    "httpMethod": "PUT",
+    "path": "/books/:id/cawpile",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
+  },
+  {
+    "file": "server/src/modules/book/book.controller.ts",
+    "className": "BookController",
+    "methodName": "removeCawpile",
+    "httpMethod": "DELETE",
+    "path": "/books/:id/cawpile",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
+  },
+  {
+    "file": "server/src/modules/book/book.controller.ts",
+    "className": "BookController",
     "methodName": "getPersonalNote",
     "httpMethod": "GET",
     "path": "/books/:id/personal-note",
@@ -918,9 +926,7 @@
     "methodName": "getKoboState",
     "httpMethod": "GET",
     "path": "/books/:id/kobo-state",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -998,15 +1004,11 @@
     "methodName": "updateConfig",
     "httpMethod": "PUT",
     "path": "/book-metadata-fetch/config",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1041,15 +1043,11 @@
     "methodName": "getStatus",
     "httpMethod": "GET",
     "path": "/book-metadata-fetch/status",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1058,15 +1056,11 @@
     "methodName": "triggerGlobal",
     "httpMethod": "POST",
     "path": "/book-metadata-fetch/run",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1088,15 +1082,11 @@
     "methodName": "pause",
     "httpMethod": "POST",
     "path": "/book-metadata-fetch/pause",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1105,15 +1095,11 @@
     "methodName": "resume",
     "httpMethod": "POST",
     "path": "/book-metadata-fetch/resume",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1122,15 +1108,11 @@
     "methodName": "cancel",
     "httpMethod": "POST",
     "path": "/book-metadata-fetch/cancel",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1139,15 +1121,11 @@
     "methodName": "retryFailed",
     "httpMethod": "POST",
     "path": "/book-metadata-fetch/retry-failed",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1156,15 +1134,11 @@
     "methodName": "previewCount",
     "httpMethod": "POST",
     "path": "/book-metadata-fetch/preview-count",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1173,15 +1147,11 @@
     "methodName": "previewBreakdown",
     "httpMethod": "POST",
     "path": "/book-metadata-fetch/preview-breakdown",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1190,15 +1160,11 @@
     "methodName": "previewBooks",
     "httpMethod": "POST",
     "path": "/book-metadata-fetch/preview-books",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1207,15 +1173,11 @@
     "methodName": "getFailedItems",
     "httpMethod": "GET",
     "path": "/book-metadata-fetch/failed",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {

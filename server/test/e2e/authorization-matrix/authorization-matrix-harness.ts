@@ -16,6 +16,7 @@ import { DB } from '../../../src/db';
 import * as schema from '../../../src/db/schema';
 import { MetadataService } from '../../../src/modules/metadata/metadata.service';
 import { BookDockWatcherService } from '../../../src/modules/book-dock/book-dock-watcher.service';
+import { allowAppAttest } from '../allow-app-attest';
 import { makeMetadataNoopMock, seedLibrary, triggerLibraryScan, waitForScanCompletion, type MetadataNoopMock } from '../app-harness';
 import { createSlotCoverArtifacts, type SlotCoverArtifactOptions } from '../slot-cover-artifacts';
 import {
@@ -101,9 +102,14 @@ export function authHeader(token: string): Record<string, string> {
   return { authorization: `Bearer ${token}` };
 }
 
-export async function createAuthorizationMatrixE2EContext({
-  keepMetadataPersistence = false,
-}: { keepMetadataPersistence?: boolean } = {}): Promise<AuthorizationMatrixE2EContext> {
+export async function createAuthorizationMatrixE2EContext(
+  options: {
+    stubAppAttest?: boolean;
+    /** Scans read the files and apply path rules, which `metadataMock` otherwise stands in for. */
+    readsFiles?: boolean;
+    keepMetadataPersistence?: boolean;
+  } = {},
+): Promise<AuthorizationMatrixE2EContext> {
   const fixture = await createAuthorizationFixtureRoot();
   const envSnapshot: EnvSnapshot = {
     appDataPath: process.env.APP_DATA_PATH,
@@ -113,11 +119,11 @@ export async function createAuthorizationMatrixE2EContext({
 
   const metadataMock = makeMetadataNoopMock();
   const builder = Test.createTestingModule({ imports: [AppModule] });
-  if (!keepMetadataPersistence) builder.overrideProvider(MetadataService).useValue(metadataMock);
-  const moduleFixture = await builder.compile();
+  if (!options.readsFiles && !options.keepMetadataPersistence) builder.overrideProvider(MetadataService).useValue(metadataMock);
+  const moduleFixture = await (options.stubAppAttest ? allowAppAttest(builder) : builder).compile();
 
   const app = moduleFixture.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
-  if (keepMetadataPersistence) {
+  if (options.keepMetadataPersistence) {
     // Keep the real author and other relation writers while stubbing file and cover work.
     Object.assign(app.get(MetadataService), metadataMock);
   }

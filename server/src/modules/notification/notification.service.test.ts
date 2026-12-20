@@ -365,7 +365,7 @@ describe('NotificationService', () => {
 
       const result = await service.list({ id: 42 } as never, 20, 0);
 
-      expect(repo.findByUser).toHaveBeenCalledWith(42, 20, 0, undefined);
+      expect(repo.findByUser).toHaveBeenCalledWith(42, 20, 0, undefined, false);
       expect(result.total).toBe(1);
       expect(result.items[0]).toEqual({
         id: 1,
@@ -424,9 +424,20 @@ describe('NotificationService', () => {
     const scopes = [{ libraryId: 19 }];
     repo.deleteAllForUser.mockResolvedValue(scopes);
     await service.clearAll(user);
-    expect(repo.deleteAllForUser).toHaveBeenCalledWith(42, undefined);
+    expect(repo.deleteAllForUser).toHaveBeenCalledWith(42, undefined, {});
     expect(gateway.emitRefresh).toHaveBeenCalledWith(42, scopes);
   });
+
+  it.each([{ readOnly: true }, { updatedThrough: new Date('2026-01-01T00:00:00.000Z') }])(
+    'passes a partial clear filter through and refreshes the cleared scopes %o',
+    async (filter) => {
+      const scopes = [{ libraryId: 19 }];
+      repo.deleteAllForUser.mockResolvedValue(scopes);
+      await service.clearAll(user, filter);
+      expect(repo.deleteAllForUser).toHaveBeenCalledWith(42, undefined, filter);
+      expect(gateway.emitRefresh).toHaveBeenCalledWith(42, scopes);
+    },
+  );
 
   // ---------- getUnreadCount() ----------
 

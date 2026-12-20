@@ -18,6 +18,8 @@ const SUPERSEDED_FORK_ENTRIES = [
   { label: '0162', hash: 'ab22581ff79c832ca14c8be965355bb6eea0e02c49fe78d2ed4903442f54dc44', timestamp: 1795258159913 },
   // v3.11.0 build (2026-12-04) as 0179; upstream: 0179_add_book_generation_bulk_runs.
   { label: '0179', hash: '040cbdb76fcf860dd25e600fa0fe867233d0bdb610fc135eac0f0a584870abde', timestamp: 1796404969647 },
+  // v3.12.0 builds (deployed 2026-12-06 to 2026-12-13) as 0180; upstream: 0180_add_read_aloud_audio_source_map.
+  { label: '0180', hash: 'acf871c98ceb49ec082b6df436137e187f10a5dbfd0b6b9319a77a4d706e149c', timestamp: 1796574331777 },
 ] as const;
 
 const CONFIGURATION_OWNER_SHAPE_SQL = `
@@ -38,7 +40,7 @@ const CONFIGURATION_OWNER_SHAPE_SQL = `
 /**
  * The fork briefly used 0145 for the configuration-owner column. Its recorded timestamp is
  * newer than the upstream migrations that precede 0162. Remove just that exact recorded identity
- * after validating the database. Migration 0180 will recognize and preserve the existing column.
+ * after validating the database. Migration 0185 will recognize and preserve the existing column.
  */
 export async function prepareLegacyLibraryOwnership(client: PoolClient, migrations: MigrationMeta[]): Promise<void> {
   await client.query('BEGIN');
@@ -57,7 +59,7 @@ export async function prepareLegacyLibraryOwnership(client: PoolClient, migratio
         const shape = await client.query<{ valid: boolean }>(CONFIGURATION_OWNER_SHAPE_SQL);
         if (!shape.rows[0]?.valid) throw new Error(`Fork ${entry.label} library configuration-owner ledger entry does not match the schema`);
         await client.query('DELETE FROM drizzle.__drizzle_migrations WHERE hash = $1 AND created_at = $2', [entry.hash, entry.timestamp]);
-        console.log(`[db.library_configuration_owner] Fork ${entry.label} entry will be represented by migration 0180`);
+        console.log(`[db.library_configuration_owner] Fork ${entry.label} entry will be represented by migration 0185`);
       }
       const legacy = rows.filter(({ hash }) => hash === LEGACY_HASH);
       if (legacy.length > 0) {

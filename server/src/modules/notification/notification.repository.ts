@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, count, desc, eq, exists, inArray, isNull, lt, notInArray, or, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
-import { NOTIFICATION_TYPE_META, NotificationType } from '@bookorbit/types';
+import { NOTIFICATION_TYPE_META, NotificationType, isProblemSeverity } from '@bookorbit/types';
 import { DB } from '../../db';
 import * as schema from '../../db/schema';
 import { notifications, users, userPermissions, userLibraryAccess } from '../../db/schema';
@@ -20,6 +20,12 @@ const scopeMeta = sql`case
 end`.as('scope_meta');
 
 const BOOK_REQUEST_NOTIFICATION_TYPES = Object.values(NotificationType).filter((type) => NOTIFICATION_TYPE_META[type]?.category === 'bookRequests');
+const PROBLEM_NOTIFICATION_TYPES = Object.values(NotificationType).filter((type) => isProblemSeverity(NOTIFICATION_TYPE_META[type].severity));
+
+export interface NotificationClearFilter {
+  readOnly?: boolean;
+  updatedThrough?: Date;
+}
 
 @Injectable()
 export class NotificationRepository {
@@ -50,9 +56,18 @@ export class NotificationRepository {
     limit: number,
     offset: number,
     libraryIds?: readonly number[] | null,
+    needsAttention = false,
   ): Promise<{ items: Notification[]; total: number }> {
     const requestCondition = await this.requestVisibilityCondition(userId);
-    const condition = and(eq(notifications.userId, userId), requestCondition, this.libraryVisibilityCondition(userId, libraryIds));
+    const attentionCondition = needsAttention
+      ? and(eq(notifications.read, false), inArray(notifications.type, PROBLEM_NOTIFICATION_TYPES))
+      : undefined;
+    const condition = and(
+      eq(notifications.userId, userId),
+      requestCondition,
+      this.libraryVisibilityCondition(userId, libraryIds),
+      attentionCondition,
+    );
     const [items, [{ value: total }]] = await Promise.all([
       this.db
         .select()
@@ -147,12 +162,21 @@ export class NotificationRepository {
     return row;
   }
 
-  async deleteAllForUser(userId: number, libraryIds?: readonly number[] | null): Promise<unknown[]> {
+  async deleteAllForUser(
+    userId: number,
+    libraryIds?: readonly number[] | null,
+    { readOnly, updatedThrough }: NotificationClearFilter = {},
+  ): Promise<unknown[]> {
     const requestCondition = await this.requestVisibilityCondition(userId);
+    // Stored times carry microseconds and the one sent back is cut to milliseconds, hence the extra one.
+    const seenCondition = updatedThrough ? lt(notifications.updatedAt, new Date(updatedThrough.getTime() + 1)) : undefined;
+    const readCondition = readOnly ? eq(notifications.read, true) : undefined;
     const affected = this.db.$with('affected').as(
       this.db
         .delete(notifications)
-        .where(and(eq(notifications.userId, userId), requestCondition, this.libraryVisibilityCondition(userId, libraryIds)))
+        .where(
+          and(eq(notifications.userId, userId), requestCondition, this.libraryVisibilityCondition(userId, libraryIds), readCondition, seenCondition),
+        )
         .returning({ scope: scopeMeta }),
     );
     const rows = await this.db.with(affected).selectDistinct({ scope: affected.scope }).from(affected);

@@ -5,9 +5,7 @@
     "methodName": "removeOrphan",
     "httpMethod": "DELETE",
     "path": "/admin/download-clients/:id/reconciliation/:clientKey",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -20,9 +18,7 @@
     "methodName": "deleteProvider",
     "httpMethod": "DELETE",
     "path": "/tts/admin/providers/:id",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -65,9 +61,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -76,9 +70,7 @@
     "methodName": "reconcile",
     "httpMethod": "GET",
     "path": "/admin/download-clients/:id/reconciliation",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -226,9 +218,7 @@
     "methodName": "getAllProviders",
     "httpMethod": "GET",
     "path": "/tts/admin/providers",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -241,9 +231,7 @@
     "methodName": "discoverVoices",
     "httpMethod": "GET",
     "path": "/tts/admin/providers/:id/voices/discover",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -338,9 +326,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -353,9 +339,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -368,9 +352,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -383,9 +365,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -398,9 +378,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -413,9 +391,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -428,9 +404,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -443,9 +417,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -458,9 +430,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -508,6 +478,32 @@
     "methodName": "setRating",
     "httpMethod": "PATCH",
     "path": "/reading-history/:attemptId/rating",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
+  },
+  {
+    "file": "server/src/modules/reading-history/reading-history.controller.ts",
+    "className": "ReadingHistoryController",
+    "methodName": "saveCawpile",
+    "httpMethod": "PUT",
+    "path": "/reading-history/:attemptId/cawpile",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
+  },
+  {
+    "file": "server/src/modules/reading-history/reading-history.controller.ts",
+    "className": "ReadingHistoryController",
+    "methodName": "removeCawpile",
+    "httpMethod": "DELETE",
+    "path": "/reading-history/:attemptId/cawpile",
     "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
@@ -570,6 +566,19 @@
   {
     "file": "server/src/modules/book/book.controller.ts",
     "className": "BookController",
+    "methodName": "getReadAloudSync",
+    "httpMethod": "GET",
+    "path": "/books/:id/read-aloud-sync",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/book/book.controller.ts",
+    "className": "BookController",
     "methodName": "updateReadAloudSync",
     "httpMethod": "PATCH",
     "path": "/books/:id/read-aloud-sync",
@@ -590,9 +599,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "JwtAuthGuard"
-    ],
+    "useGuards": ["JwtAuthGuard"],
     "apiKey": "read"
   },
   {
@@ -605,10 +612,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "JwtAuthGuard",
-      "AppAttestGuard"
-    ],
+    "useGuards": ["JwtAuthGuard", "AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -621,10 +625,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "JwtAuthGuard",
-      "AppAttestGuard"
-    ],
+    "useGuards": ["JwtAuthGuard", "AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -646,9 +647,7 @@
     "methodName": "adopt",
     "httpMethod": "POST",
     "path": "/admin/download-clients/:id/reconciliation/:clientKey/adopt",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -665,9 +664,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -676,9 +673,7 @@
     "methodName": "addProvider",
     "httpMethod": "POST",
     "path": "/tts/admin/providers",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -691,9 +686,7 @@
     "methodName": "testProvider",
     "httpMethod": "POST",
     "path": "/tts/admin/providers/:id/test",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -736,9 +729,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -751,9 +742,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -779,9 +768,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -794,9 +781,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -809,9 +794,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -820,9 +803,7 @@
     "methodName": "updateProvider",
     "httpMethod": "PUT",
     "path": "/tts/admin/providers/:id",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -835,9 +816,7 @@
     "methodName": "reorderProviders",
     "httpMethod": "PUT",
     "path": "/tts/admin/providers/order",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -893,9 +872,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -908,9 +885,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -923,9 +898,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -938,9 +911,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -953,9 +924,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -968,9 +937,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -983,9 +950,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -998,9 +963,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -1013,9 +976,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -1028,9 +989,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -1043,9 +1002,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -1071,10 +1028,21 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/dashboard/dashboard.controller.ts",
+    "className": "DashboardController",
+    "methodName": "streamWidgets",
+    "httpMethod": "POST",
+    "path": "/dashboard/widgets/stream",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
   },
   {
     "file": "server/src/modules/metadata-cache/metadata-cache.controller.ts",
@@ -1082,15 +1050,11 @@
     "methodName": "getConfig",
     "httpMethod": "GET",
     "path": "/metadata-cache/config",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1099,15 +1063,11 @@
     "methodName": "updateConfig",
     "httpMethod": "PUT",
     "path": "/metadata-cache/config",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1116,15 +1076,11 @@
     "methodName": "getStats",
     "httpMethod": "GET",
     "path": "/metadata-cache/stats",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1133,15 +1089,11 @@
     "methodName": "clear",
     "httpMethod": "DELETE",
     "path": "/metadata-cache",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1206,9 +1158,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoreaderAuthGuard"
-    ],
+    "useGuards": ["KoreaderAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -1412,15 +1362,11 @@
     "methodName": "list",
     "httpMethod": "GET",
     "path": "/metadata-http-providers",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1429,15 +1375,11 @@
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/metadata-http-providers",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1446,15 +1388,11 @@
     "methodName": "update",
     "httpMethod": "PATCH",
     "path": "/metadata-http-providers/:id",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1463,15 +1401,11 @@
     "methodName": "remove",
     "httpMethod": "DELETE",
     "path": "/metadata-http-providers/:id",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1480,15 +1414,11 @@
     "methodName": "test",
     "httpMethod": "POST",
     "path": "/metadata-http-providers/:id/test",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -1497,15 +1427,11 @@
     "methodName": "directoryList",
     "httpMethod": "GET",
     "path": "/metadata-http-providers/directory",
-    "permissions": [
-      "Permission.ManageMetadataConfig"
-    ],
+    "permissions": ["Permission.ManageMetadataConfig"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1531,9 +1457,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1546,9 +1470,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -1561,9 +1483,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1576,9 +1496,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1591,9 +1509,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1606,9 +1522,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "write"
   },
   {
@@ -1621,10 +1535,8 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
-    "apiKey": "read"
+    "useGuards": ["AppAttestGuard"],
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/story-edits/story-edits.controller.ts",
@@ -1636,191 +1548,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
-    "apiKey": "write"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-files.controller.ts",
-    "className": "StoryGuideFilesController",
-    "methodName": "describe",
-    "httpMethod": "GET",
-    "path": "/books/:bookId/story-guide/export",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "read"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-files.controller.ts",
-    "className": "StoryGuideFilesController",
-    "methodName": "file",
-    "httpMethod": "GET",
-    "path": "/books/:bookId/story-guide/file",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "read"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-files.controller.ts",
-    "className": "StoryGuideFilesController",
-    "methodName": "restore",
-    "httpMethod": "POST",
-    "path": "/books/:bookId/story-guide/previous/restore",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "write"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-exports.controller.ts",
-    "className": "StoryGuideExportsController",
-    "methodName": "preview",
-    "httpMethod": "POST",
-    "path": "/story-guides/export/preview",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "read"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-exports.controller.ts",
-    "className": "StoryGuideExportsController",
-    "methodName": "download",
-    "httpMethod": "POST",
-    "path": "/story-guides/export",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "read"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-imports.controller.ts",
-    "className": "StoryGuideImportsController",
-    "methodName": "create",
-    "httpMethod": "POST",
-    "path": "/story-guides/imports",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "interactive"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-imports.controller.ts",
-    "className": "StoryGuideImportsController",
-    "methodName": "list",
-    "httpMethod": "GET",
-    "path": "/story-guides/imports",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "interactive"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-imports.controller.ts",
-    "className": "StoryGuideImportsController",
-    "methodName": "decideAll",
-    "httpMethod": "POST",
-    "path": "/story-guides/imports/decide",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "interactive"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-imports.controller.ts",
-    "className": "StoryGuideImportsController",
-    "methodName": "removeGroup",
-    "httpMethod": "DELETE",
-    "path": "/story-guides/imports",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "interactive"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-imports.controller.ts",
-    "className": "StoryGuideImportsController",
-    "methodName": "find",
-    "httpMethod": "GET",
-    "path": "/story-guides/imports/:id",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "interactive"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-imports.controller.ts",
-    "className": "StoryGuideImportsController",
-    "methodName": "decide",
-    "httpMethod": "POST",
-    "path": "/story-guides/imports/:id/decide",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "interactive"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-imports.controller.ts",
-    "className": "StoryGuideImportsController",
-    "methodName": "wait",
-    "httpMethod": "POST",
-    "path": "/story-guides/imports/:id/wait",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "interactive"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-imports.controller.ts",
-    "className": "StoryGuideImportsController",
-    "methodName": "moveTo",
-    "httpMethod": "POST",
-    "path": "/story-guides/imports/:id/book",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
-    "apiKey": "interactive"
-  },
-  {
-    "file": "server/src/modules/story-guides/sharing/story-guide-imports.controller.ts",
-    "className": "StoryGuideImportsController",
-    "methodName": "remove",
-    "httpMethod": "DELETE",
-    "path": "/story-guides/imports/:id",
-    "permissions": ["Permission.LibraryGenerateStoryGuide"],
-    "libraryAccess": [],
-    "isPublic": false,
-    "allowDefault": false,
-    "useGuards": [],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "interactive"
   },
   {
@@ -1834,7 +1562,7 @@
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/story-guides/story-guides.controller.ts",
@@ -1842,14 +1570,12 @@
     "methodName": "build",
     "httpMethod": "POST",
     "path": "/books/:bookId/story-guide",
-    "permissions": [
-      "Permission.LibraryGenerateStoryGuide"
-    ],
+    "permissions": ["Permission.LibraryGenerateStoryGuide"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/story-guides/story-guides.controller.ts",
@@ -1857,14 +1583,12 @@
     "methodName": "retry",
     "httpMethod": "POST",
     "path": "/books/:bookId/story-guide/retry",
-    "permissions": [
-      "Permission.LibraryGenerateStoryGuide"
-    ],
+    "permissions": ["Permission.LibraryGenerateStoryGuide"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/story-guides/story-guides.controller.ts",
@@ -1872,14 +1596,12 @@
     "methodName": "cancel",
     "httpMethod": "POST",
     "path": "/books/:bookId/story-guide/cancel",
-    "permissions": [
-      "Permission.LibraryGenerateStoryGuide"
-    ],
+    "permissions": ["Permission.LibraryGenerateStoryGuide"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/story-guides/story-guides.controller.ts",
@@ -1892,7 +1614,7 @@
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/story-guides/story-guides.controller.ts",
@@ -1900,14 +1622,12 @@
     "methodName": "remove",
     "httpMethod": "DELETE",
     "path": "/books/:bookId/story-guide",
-    "permissions": [
-      "Permission.LibraryGenerateStoryGuide"
-    ],
+    "permissions": ["Permission.LibraryGenerateStoryGuide"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/story-guides/story-guides-admin.controller.ts",
@@ -1915,9 +1635,7 @@
     "methodName": "summary",
     "httpMethod": "GET",
     "path": "/admin/ai/features/story-guides",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1930,9 +1648,7 @@
     "methodName": "deleteAll",
     "httpMethod": "POST",
     "path": "/admin/ai/features/story-guides/delete-all",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1945,9 +1661,7 @@
     "methodName": "guides",
     "httpMethod": "GET",
     "path": "/admin/ai/features/story-guides/guides",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1960,9 +1674,7 @@
     "methodName": "history",
     "httpMethod": "GET",
     "path": "/admin/ai/features/story-guides/history",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1975,9 +1687,7 @@
     "methodName": "speeds",
     "httpMethod": "GET",
     "path": "/admin/ai/features/story-guides/speeds",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1990,9 +1700,7 @@
     "methodName": "resetSpeed",
     "httpMethod": "POST",
     "path": "/admin/ai/features/story-guides/speeds/reset",
-    "permissions": [
-      "Permission.ManageAppSettings"
-    ],
+    "permissions": ["Permission.ManageAppSettings"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -2009,10 +1717,8 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
-    "apiKey": "read"
+    "useGuards": ["AppAttestGuard"],
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/story-guides/fixes/story-guide-fixes.controller.ts",
@@ -2020,16 +1726,12 @@
     "methodName": "list",
     "httpMethod": "GET",
     "path": "/mobile/books/files/:fileId/story-guide/fixes",
-    "permissions": [
-      "Permission.LibraryGenerateStoryGuide"
-    ],
+    "permissions": ["Permission.LibraryGenerateStoryGuide"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
-    "apiKey": "read"
+    "useGuards": ["AppAttestGuard"],
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/story-guides/fixes/story-guide-fixes.controller.ts",
@@ -2037,16 +1739,12 @@
     "methodName": "put",
     "httpMethod": "PUT",
     "path": "/mobile/books/files/:fileId/story-guide/fixes/:id",
-    "permissions": [
-      "Permission.LibraryGenerateStoryGuide"
-    ],
+    "permissions": ["Permission.LibraryGenerateStoryGuide"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
-    "apiKey": "write"
+    "useGuards": ["AppAttestGuard"],
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/ai-jobs/ai-jobs.controller.ts",
@@ -2054,16 +1752,13 @@
     "methodName": "list",
     "httpMethod": "GET",
     "path": "/ai/jobs",
-    "permissions": [
-      "Permission.ManageAppSettings",
-      "Permission.LibraryGenerateStoryGuide"
-    ],
+    "permissions": ["Permission.ManageAppSettings", "Permission.LibraryGenerateStoryGuide"],
     "permissionMode": "any",
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/ai-jobs/ai-jobs.controller.ts",
@@ -2071,16 +1766,13 @@
     "methodName": "act",
     "httpMethod": "POST",
     "path": "/ai/jobs/actions",
-    "permissions": [
-      "Permission.ManageAppSettings",
-      "Permission.LibraryGenerateStoryGuide"
-    ],
+    "permissions": ["Permission.ManageAppSettings", "Permission.LibraryGenerateStoryGuide"],
     "permissionMode": "any",
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "write"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/jobs/jobs.controller.ts",
@@ -2089,6 +1781,7 @@
     "httpMethod": "GET",
     "path": "/jobs",
     "permissions": [],
+    "permissionMode": null,
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -2102,6 +1795,7 @@
     "httpMethod": "GET",
     "path": "/jobs/summary",
     "permissions": [],
+    "permissionMode": null,
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -2115,6 +1809,7 @@
     "httpMethod": "POST",
     "path": "/jobs/actions",
     "permissions": [],
+    "permissionMode": null,
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -2206,6 +1901,58 @@
     "httpMethod": "GET",
     "path": "/users/:id/kindle-recipients",
     "permissions": ["Permission.ManageUsers"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/book-generation/book-generation.controller.ts",
+    "className": "BookGenerationController",
+    "methodName": "queueReadAlouds",
+    "httpMethod": "POST",
+    "path": "/books/generation/read-aloud",
+    "permissions": ["Permission.LibraryGenerateReadAloud", "Permission.DemoRestricted"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
+  },
+  {
+    "file": "server/src/modules/book-generation/book-generation.controller.ts",
+    "className": "BookGenerationController",
+    "methodName": "previewStoryGuides",
+    "httpMethod": "POST",
+    "path": "/books/generation/story-guides/preview",
+    "permissions": ["Permission.LibraryGenerateStoryGuide", "Permission.DemoRestricted"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/book-generation/book-generation.controller.ts",
+    "className": "BookGenerationController",
+    "methodName": "queueStoryGuides",
+    "httpMethod": "POST",
+    "path": "/books/generation/story-guides",
+    "permissions": ["Permission.LibraryGenerateStoryGuide", "Permission.DemoRestricted"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/book-generation/book-generation.controller.ts",
+    "className": "BookGenerationController",
+    "methodName": "result",
+    "httpMethod": "GET",
+    "path": "/books/generation/:runId",
+    "permissions": [],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,

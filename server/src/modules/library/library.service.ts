@@ -19,7 +19,13 @@ import { ConfigService } from '@nestjs/config';
 import { rm, stat } from 'fs/promises';
 import { join, resolve } from 'path';
 
-import { Permission, DEFAULT_FORMAT_PRIORITY, resolveRegexMetadataConfig } from '@bookorbit/types';
+import {
+  Permission,
+  DEFAULT_FORMAT_PRIORITY,
+  DEFAULT_UPLOAD_PATTERN_MAGAZINES,
+  isMagazinesRegexMetadata,
+  resolveRegexMetadataConfig,
+} from '@bookorbit/types';
 import type {
   LibraryCapabilities,
   AccessLevel,
@@ -254,6 +260,8 @@ export class LibraryService {
         watch: dto.watch ?? false,
         autoScanCronExpression: dto.autoScanCronExpression ?? null,
         regexMetadata,
+        // The providers know books: asked for an issue, they answer with a book of a similar name.
+        bookMetadataFetchConfig: isMagazinesRegexMetadata(regexMetadata) ? { enabled: false } : null,
         metadataPrecedence: dto.metadataPrecedence ?? [...LIBRARY_METADATA_PRECEDENCE_DEFAULT],
         formatPriority: dto.formatPriority ?? [...DEFAULT_FORMAT_PRIORITY],
         allowedFormats: dto.allowedFormats ?? [],
@@ -263,7 +271,7 @@ export class LibraryService {
         coverAspectRatio: dto.coverAspectRatio ?? DEFAULT_LIBRARY_COVER_ASPECT_RATIO,
         readingThreshold: dto.readingThreshold ?? 0.25,
         markAsFinishedPercentComplete: dto.markAsFinishedPercentComplete ?? 98,
-        fileNamingPattern: dto.fileNamingPattern ?? null,
+        fileNamingPattern: dto.fileNamingPattern ?? (isMagazinesRegexMetadata(regexMetadata) ? DEFAULT_UPLOAD_PATTERN_MAGAZINES : null),
         fileWriteEnabled: dto.fileWriteEnabled ?? false,
         fileWriteWriteCover: dto.fileWriteWriteCover ?? true,
         fileWriteEpubEnabled: dto.fileWriteEpubEnabled ?? true,
@@ -387,8 +395,19 @@ export class LibraryService {
     }
 
     const { folders: rawFolderPaths, ...fields } = dto;
+    const magazineFields: { bookMetadataFetchConfig?: typeof existing.bookMetadataFetchConfig } = {};
     if (!regexMetadataChanged) delete fields.regexMetadata;
-    else fields.regexMetadata = incomingRegexMetadata;
+    else {
+      fields.regexMetadata = incomingRegexMetadata;
+      // The general pattern names a file by author and title, which would lose the issue in its name.
+      const magazines = isMagazinesRegexMetadata(incomingRegexMetadata);
+      if (dto.fileNamingPattern === undefined && existing.fileNamingPattern === (magazines ? null : DEFAULT_UPLOAD_PATTERN_MAGAZINES)) {
+        fields.fileNamingPattern = magazines ? DEFAULT_UPLOAD_PATTERN_MAGAZINES : null;
+      }
+      if (magazines && !isMagazinesRegexMetadata(existing.regexMetadata)) {
+        magazineFields.bookMetadataFetchConfig = { ...existing.bookMetadataFetchConfig, enabled: false };
+      }
+    }
     const icon = fields.icon !== undefined ? normalizeIconValue(fields.icon) : normalizeIconValue(existing.icon);
     if (!icon) {
       throw new BadRequestException('Icon is required');
@@ -416,14 +435,14 @@ export class LibraryService {
     const save = async () =>
       incoming === undefined
         ? {
-            library: (await this.libraryRepo.update(id, fields))[0],
+            library: (await this.libraryRepo.update(id, { ...fields, ...magazineFields }))[0],
             folders: await this.libraryRepo.findFoldersByLibrary(id),
             pathsChanged: false,
             afterFoldersRemoved: undefined as (() => Promise<void>) | undefined,
           }
         : await this.libraryRepo.updateWithFolders(
             id,
-            fields,
+            { ...fields, ...magazineFields },
             async (current, registered) => {
               if (samePaths(incoming, current)) return current;
               if (!validatedPaths) throw new ConflictException('Library folders changed. Refresh the library and try again.');

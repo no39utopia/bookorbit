@@ -5,9 +5,7 @@
     "methodName": "findOne",
     "httpMethod": "GET",
     "path": "/email/templates/:id",
-    "permissions": [
-      "Permission.EmailSend"
-    ],
+    "permissions": ["Permission.EmailSend"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -20,9 +18,7 @@
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/email/templates",
-    "permissions": [
-      "Permission.EmailSend"
-    ],
+    "permissions": ["Permission.EmailSend"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -35,9 +31,7 @@
     "methodName": "update",
     "httpMethod": "PUT",
     "path": "/email/templates/:id",
-    "permissions": [
-      "Permission.EmailSend"
-    ],
+    "permissions": ["Permission.EmailSend"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -50,9 +44,7 @@
     "methodName": "remove",
     "httpMethod": "DELETE",
     "path": "/email/templates/:id",
-    "permissions": [
-      "Permission.EmailSend"
-    ],
+    "permissions": ["Permission.EmailSend"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -65,9 +57,7 @@
     "methodName": "setDefault",
     "httpMethod": "PATCH",
     "path": "/email/templates/:id/default",
-    "permissions": [
-      "Permission.EmailSend"
-    ],
+    "permissions": ["Permission.EmailSend"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -80,9 +70,7 @@
     "methodName": "previewText",
     "httpMethod": "POST",
     "path": "/email/templates/preview",
-    "permissions": [
-      "Permission.EmailSend"
-    ],
+    "permissions": ["Permission.EmailSend"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -95,9 +83,7 @@
     "methodName": "preview",
     "httpMethod": "POST",
     "path": "/email/templates/:id/preview",
-    "permissions": [
-      "Permission.EmailSend"
-    ],
+    "permissions": ["Permission.EmailSend"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -118,6 +104,19 @@
     "apiKey": "public"
   },
   {
+    "file": "server/src/modules/health/health.controller.ts",
+    "className": "HealthController",
+    "methodName": "hasCollationMismatch",
+    "httpMethod": "GET",
+    "path": "/health/collation-mismatch",
+    "permissions": ["Permission.ManageAppSettings"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
     "file": "server/src/modules/kobo/kobo-auth.controller.ts",
     "className": "KoboAuthController",
     "methodName": "authDevice",
@@ -127,9 +126,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -142,9 +139,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -157,9 +152,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -172,9 +165,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -187,9 +178,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -202,9 +191,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -217,9 +204,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -232,9 +217,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -247,9 +230,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -262,9 +243,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -277,9 +256,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -292,9 +269,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -307,9 +282,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -322,9 +295,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -337,9 +308,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -352,9 +321,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -367,9 +334,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -382,9 +347,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -397,9 +360,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoboTokenGuard"
-    ],
+    "useGuards": ["KoboTokenGuard"],
     "apiKey": "public"
   },
   {
@@ -408,9 +369,7 @@
     "methodName": "listDevices",
     "httpMethod": "GET",
     "path": "/kobo/devices",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -423,9 +382,7 @@
     "methodName": "createDevice",
     "httpMethod": "POST",
     "path": "/kobo/devices",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -438,9 +395,7 @@
     "methodName": "renameDevice",
     "httpMethod": "PATCH",
     "path": "/kobo/devices/:id",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -453,9 +408,7 @@
     "methodName": "revokeDevice",
     "httpMethod": "DELETE",
     "path": "/kobo/devices/:id",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -468,9 +421,7 @@
     "methodName": "getSettings",
     "httpMethod": "GET",
     "path": "/kobo/settings",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -483,9 +434,7 @@
     "methodName": "updateSettings",
     "httpMethod": "PATCH",
     "path": "/kobo/settings",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -580,9 +529,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "AppAttestGuard"
-    ],
+    "useGuards": ["AppAttestGuard"],
     "apiKey": "read"
   },
   {
@@ -604,9 +551,7 @@
     "methodName": "getOverview",
     "httpMethod": "GET",
     "path": "/libraries/overview",
-    "permissions": [
-      "Permission.ManageLibraries"
-    ],
+    "permissions": ["Permission.ManageLibraries"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -619,9 +564,7 @@
     "methodName": "validateRegexMetadata",
     "httpMethod": "POST",
     "path": "/libraries/regex-metadata/validate",
-    "permissions": [
-      "Permission.ManageLibraries"
-    ],
+    "permissions": ["Permission.ManageLibraries"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -634,9 +577,7 @@
     "methodName": "previewRegexMetadata",
     "httpMethod": "POST",
     "path": "/libraries/regex-metadata/preview",
-    "permissions": [
-      "Permission.ManageLibraries"
-    ],
+    "permissions": ["Permission.ManageLibraries"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -650,9 +591,7 @@
     "httpMethod": "GET",
     "path": "/libraries/:id",
     "permissions": [],
-    "libraryAccess": [
-      "'viewer'"
-    ],
+    "libraryAccess": ["'viewer'"],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
@@ -665,9 +604,7 @@
     "httpMethod": "POST",
     "path": "/libraries/:id/books",
     "permissions": [],
-    "libraryAccess": [
-      "'viewer'"
-    ],
+    "libraryAccess": ["'viewer'"],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
@@ -679,9 +616,7 @@
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/libraries",
-    "permissions": [
-      "Permission.ManageLibraries"
-    ],
+    "permissions": ["Permission.ManageLibraries"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -733,15 +668,11 @@
     "methodName": "reorder",
     "httpMethod": "POST",
     "path": "/libraries/reorder",
-    "permissions": [
-      "Permission.ManageLibraries"
-    ],
+    "permissions": ["Permission.ManageLibraries"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "write"
   },
   {
@@ -751,9 +682,7 @@
     "httpMethod": "GET",
     "path": "/libraries/:id/stats",
     "permissions": [],
-    "libraryAccess": [
-      "'viewer'"
-    ],
+    "libraryAccess": ["'viewer'"],
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
@@ -845,9 +774,7 @@
     "methodName": "prepareReplacement",
     "httpMethod": "POST",
     "path": "/kobo/devices/:id/books/:bookId/replacement",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -860,9 +787,7 @@
     "methodName": "offerReplacement",
     "httpMethod": "POST",
     "path": "/kobo/devices/:id/replacements/:deliveryId/offer",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -875,9 +800,7 @@
     "methodName": "confirmReplacement",
     "httpMethod": "POST",
     "path": "/kobo/devices/:id/replacements/:deliveryId/confirm",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -890,9 +813,7 @@
     "methodName": "cancelReplacement",
     "httpMethod": "POST",
     "path": "/kobo/devices/:id/replacements/:deliveryId/cancel",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -905,9 +826,7 @@
     "methodName": "getReplacement",
     "httpMethod": "GET",
     "path": "/kobo/devices/:id/replacements/:deliveryId",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -920,9 +839,7 @@
     "methodName": "getDelivery",
     "httpMethod": "GET",
     "path": "/kobo/devices/:id/books/:bookId/delivery",
-    "permissions": [
-      "Permission.KoboSync"
-    ],
+    "permissions": ["Permission.KoboSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -939,9 +856,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoreaderAuthGuard"
-    ],
+    "useGuards": ["KoreaderAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -954,9 +869,7 @@
     "libraryAccess": [],
     "isPublic": true,
     "allowDefault": false,
-    "useGuards": [
-      "KoreaderAuthGuard"
-    ],
+    "useGuards": ["KoreaderAuthGuard"],
     "apiKey": "public"
   },
   {
@@ -965,9 +878,7 @@
     "methodName": "updateSettings",
     "httpMethod": "PATCH",
     "path": "/koreader/devices/:deviceId/delivery-settings",
-    "permissions": [
-      "Permission.KoreaderSync"
-    ],
+    "permissions": ["Permission.KoreaderSync"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -993,9 +904,7 @@
     "methodName": "administration",
     "httpMethod": "GET",
     "path": "/libraries/administration",
-    "permissions": [
-      "Permission.ManageLibraries"
-    ],
+    "permissions": ["Permission.ManageLibraries"],
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
@@ -1038,9 +947,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   },
   {
@@ -1066,9 +973,7 @@
     "libraryAccess": [],
     "isPublic": false,
     "allowDefault": false,
-    "useGuards": [
-      "LibraryAdministratorModeGuard"
-    ],
+    "useGuards": ["LibraryAdministratorModeGuard"],
     "apiKey": "read"
   }
 ]

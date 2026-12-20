@@ -221,7 +221,8 @@ jobs:
           else
             git show "$PR_HEAD_SHA:scripts/validate-locale-pr.mjs" > "$validator"
           fi
-          node "$validator" "$PR_BASE_SHA" "$PR_HEAD_SHA" "$IS_CROWDIN"
+          release="$(bash scripts/upstream-release-base.sh "$PR_BASE_SHA" "$PR_HEAD_SHA")"
+          node "$validator" "${release:-$PR_BASE_SHA}" "$PR_HEAD_SHA" "$IS_CROWDIN"
 
       - name: Test PR policy scripts
         run: node --test scripts/validate-locale-pr.test.mjs
@@ -239,7 +240,19 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          pnpm exec commitlint --config commitlint.config.cjs --from "$PR_BASE_SHA" --to "$PR_HEAD_SHA" --verbose
+          release="$(bash scripts/upstream-release-base.sh "$PR_BASE_SHA" "$PR_HEAD_SHA")"
+          if [ -z "$release" ]; then
+            pnpm exec commitlint --config commitlint.config.cjs --from "$PR_BASE_SHA" --to "$PR_HEAD_SHA" --verbose
+            exit 0
+          fi
+          status=0
+          while read -r sha; do
+            if ! git log -1 --format=%B "$sha" | pnpm exec commitlint --config commitlint.config.cjs; then
+              echo "::error::Commit $sha does not follow the commit conventions."
+              status=1
+            fi
+          done < <(git rev-list --no-merges "$PR_BASE_SHA..$PR_HEAD_SHA" --not "$release")
+          exit "$status"
 
   detect-changes:
     name: Detect Changed Paths
@@ -254,6 +267,7 @@ jobs:
       server: ${{ steps.manual.outputs.server || steps.changes.outputs.server }}
       client: ${{ steps.manual.outputs.client || steps.changes.outputs.client }}
       koreader: ${{ steps.manual.outputs.koreader || steps.changes.outputs.koreader }}
+      obsidian_sync: ${{ steps.manual.outputs.obsidian_sync || steps.changes.outputs.obsidian_sync }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -269,6 +283,7 @@ jobs:
             echo "server=true"
             echo "client=true"
             echo "koreader=true"
+            echo "obsidian_sync=true"
           } >> "$GITHUB_OUTPUT"
 
       # For push events dorny/paths-filter diffs github.event.before..github.sha.
@@ -306,6 +321,14 @@ jobs:
               - 'scripts/koreader/**'
               - 'package.json'
               - '.github/workflows/ci.yml'
+            obsidian_sync:
+              - 'packages/obsidian-sync/**'
+              - 'packages/types/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.github/actions/setup-node-pnpm/action.yml'
+              - '.github/workflows/ci.yml'
 
       - name: Print change scope
         shell: bash
@@ -313,6 +336,7 @@ jobs:
           echo "server=${{ steps.manual.outputs.server || steps.changes.outputs.server }}"
           echo "client=${{ steps.manual.outputs.client || steps.changes.outputs.client }}"
           echo "koreader=${{ steps.manual.outputs.koreader || steps.changes.outputs.koreader }}"
+          echo "obsidian_sync=${{ steps.manual.outputs.obsidian_sync || steps.changes.outputs.obsidian_sync }}"
 
   lint:
     name: Lint (${{ matrix.package_label }})
@@ -596,7 +620,7 @@ jobs:
           sudo apt-get install --yes --no-install-recommends luajit gettext
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -624,6 +648,37 @@ jobs:
         shell: bash
         run: node --test scripts/koreader/*.test.mjs
 
+  obsidian-sync:
+    name: Obsidian Sync
+    runs-on: ubuntu-latest
+    needs: [dependency-review, detect-changes]
+    timeout-minutes: 10
+    if: >
+      always() &&
+      (needs.dependency-review.result == 'success' || needs.dependency-review.result == 'skipped') &&
+      needs.detect-changes.result == 'success' &&
+      needs.detect-changes.outputs.obsidian_sync == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          prefetch: "true"
+
+      - name: Run typecheck
+        run: pnpm --filter @bookorbit/obsidian-sync typecheck
+
+      - name: Run tests
+        run: pnpm --filter @bookorbit/obsidian-sync test
+
+      - name: Run build
+        run: pnpm --filter @bookorbit/obsidian-sync build
+
   quality-gate:
     name: Quality Gate
     runs-on: ubuntu-latest
@@ -635,6 +690,7 @@ jobs:
       - typecheck
       - tests
       - koreader-plugin
+      - obsidian-sync
     timeout-minutes: 5
     if: always()
     steps:
@@ -653,6 +709,7 @@ jobs:
           echo "typecheck=${{ needs.typecheck.result }}"
           echo "tests=${{ needs.tests.result }}"
           echo "koreader-plugin=${{ needs.koreader-plugin.result }}"
+          echo "obsidian-sync=${{ needs.obsidian-sync.result }}"
 
   e2e-setup:
     name: Detect E2E Suites
@@ -669,7 +726,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -687,7 +744,12 @@ jobs:
 
   e2e:
     needs: [e2e-setup]
-    if: github.event_name == 'schedule' && needs.e2e-setup.outputs.matrix != '[]'
+    # A status function is required: without one, the jobs skipped further up the chain skip this job too.
+    if: >
+      !cancelled() &&
+      github.event_name == 'schedule' &&
+      needs.e2e-setup.result == 'success' &&
+      needs.e2e-setup.outputs.matrix != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -729,6 +791,7 @@ jobs:
     if: >
       always() &&
       github.event_name == 'pull_request' &&
+      vars.SKIP_PR_IMAGE != 'true' &&
       needs.ci-gate.result == 'success'
     permissions:
       contents: read
@@ -810,6 +873,7 @@ jobs:
     if: >
       always() &&
       github.event_name == 'pull_request' &&
+      vars.SKIP_PR_IMAGE != 'true' &&
       needs.ci-gate.result == 'success' &&
       needs.pr-image-scan.result == 'success' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
