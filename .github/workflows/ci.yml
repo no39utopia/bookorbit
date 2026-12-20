@@ -729,6 +729,7 @@ jobs:
     if: >
       always() &&
       github.event_name == 'pull_request' &&
+      vars.SKIP_PR_IMAGE != 'true' &&
       needs.ci-gate.result == 'success'
     permissions:
       contents: read
@@ -810,6 +811,7 @@ jobs:
     if: >
       always() &&
       github.event_name == 'pull_request' &&
+      vars.SKIP_PR_IMAGE != 'true' &&
       needs.ci-gate.result == 'success' &&
       needs.pr-image-scan.result == 'success' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
