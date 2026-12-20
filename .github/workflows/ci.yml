@@ -221,7 +221,8 @@ jobs:
           else
             git show "$PR_HEAD_SHA:scripts/validate-locale-pr.mjs" > "$validator"
           fi
-          node "$validator" "$PR_BASE_SHA" "$PR_HEAD_SHA" "$IS_CROWDIN"
+          release="$(bash scripts/upstream-release-base.sh "$PR_BASE_SHA" "$PR_HEAD_SHA")"
+          node "$validator" "${release:-$PR_BASE_SHA}" "$PR_HEAD_SHA" "$IS_CROWDIN"
 
       - name: Test PR policy scripts
         run: node --test scripts/validate-locale-pr.test.mjs
@@ -239,7 +240,19 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          pnpm exec commitlint --config commitlint.config.cjs --from "$PR_BASE_SHA" --to "$PR_HEAD_SHA" --verbose
+          release="$(bash scripts/upstream-release-base.sh "$PR_BASE_SHA" "$PR_HEAD_SHA")"
+          if [ -z "$release" ]; then
+            pnpm exec commitlint --config commitlint.config.cjs --from "$PR_BASE_SHA" --to "$PR_HEAD_SHA" --verbose
+            exit 0
+          fi
+          status=0
+          while read -r sha; do
+            if ! git log -1 --format=%B "$sha" | pnpm exec commitlint --config commitlint.config.cjs; then
+              echo "::error::Commit $sha does not follow the commit conventions."
+              status=1
+            fi
+          done < <(git rev-list --no-merges "$PR_BASE_SHA..$PR_HEAD_SHA" --not "$release")
+          exit "$status"
 
   detect-changes:
     name: Detect Changed Paths
