@@ -526,21 +526,22 @@ export class LibraryStatsService implements OnModuleInit, OnModuleDestroy {
   /**
    * One card, cached per reader on everything that changes its answer: the libraries asked for, the
    * libraries hidden from Statistics, content filters, the reader's zone and anything the card adds.
-   * The libraries are resolved inside the load, so a cache hit costs no lookup.
+   * The libraries the reader can see are part of the key too: owners grant and revoke access to
+   * their own libraries, and a revoked library must leave the answer at once, not when it expires.
    */
-  private card<T extends LibraryStatsScoped>(
+  private async card<T extends LibraryStatsScoped>(
     card: string,
     user: RequestUser,
     query: StatisticsFilterQueryDto,
     extraKey: Record<string, string>,
     load: (scope: LibraryStatsScope, libraryIds: number[]) => Promise<CardResult<T>>,
   ): Promise<T> {
+    const libraryIds = await resolveStatisticsLibraryIds(this.libraryScope, user, query.libraryIds);
     return this.cache.get(
       String(user.id),
-      this.cacheKey(card, user, query, extraKey),
+      this.cacheKey(card, user, query, { ...extraKey, visibleLibraries: libraryIds.join(',') }),
       () =>
         this.limiter.run(async () => {
-          const libraryIds = await resolveStatisticsLibraryIds(this.libraryScope, user, query.libraryIds);
           const scope: LibraryStatsScope = {
             where: statisticsBooksWhere(this.queryBuilder, user, libraryIds),
             lens: { userId: user.id, timeZone: statisticsTimeZone(user) },
