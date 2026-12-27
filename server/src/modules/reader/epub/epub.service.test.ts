@@ -674,17 +674,18 @@ describe('EpubService', () => {
     ];
 
     it.each(routes)('%s treats a book the filters hide as not found, before touching the file', async (_name, call) => {
-      bookReadService.checkBookPassesContentFilters.mockResolvedValue(false);
+      // The fork checks content filters inside BookService.verifyBookAccess (canSeeBook).
+      bookService.verifyBookAccess.mockRejectedValue(new NotFoundException('Book 5 not found'));
 
       await expect(call()).rejects.toThrow(new NotFoundException('Book 5 not found'));
 
-      expect(bookReadService.checkBookPassesContentFilters).toHaveBeenCalledWith(5, filters);
+      expect(bookService.verifyBookAccess).toHaveBeenCalledWith(5, restricted);
       expect(bookReadService.findPrimaryFilesByBookIds).not.toHaveBeenCalled();
       expect(mockOpenFile).not.toHaveBeenCalled();
     });
 
     it('refuses a hidden book when a file id names the file, too', async () => {
-      bookReadService.checkBookPassesContentFilters.mockResolvedValue(false);
+      bookService.verifyBookAccess.mockRejectedValue(new NotFoundException('Book 5 not found'));
       bookReadService.findFileById.mockResolvedValue({ bookId: 5, format: 'epub', absolutePath: '/books/alt.epub' });
 
       await expect(service.getBookInfo(5, 88, restricted)).rejects.toThrow(new NotFoundException('Book 5 not found'));
@@ -693,7 +694,6 @@ describe('EpubService', () => {
     });
 
     it('opens a book the filters allow', async () => {
-      bookReadService.checkBookPassesContentFilters.mockResolvedValue(true);
       mockOpenFile.mockResolvedValueOnce(makeEpubArchive() as any);
 
       await expect(service.getBookInfo(5, undefined, restricted)).resolves.toMatchObject({ metadata: { title: 'Reader Test' } });

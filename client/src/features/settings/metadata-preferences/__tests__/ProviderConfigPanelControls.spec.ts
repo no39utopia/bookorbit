@@ -183,7 +183,8 @@ describe('ProviderConfigPanel unsaved changes', () => {
     await wrapper.get('form').trigger('submit')
 
     const saved = wrapper.emitted('save')?.[0]?.[0] as ProviderConfigurations
-    expect(saved.google).toEqual({ enabled: true, apiKey: 'google-key', coverSearchEnabled: true })
+    // The fork saves only changed fields, so the stored key is not sent back.
+    expect(saved.google).toEqual({ coverSearchEnabled: true })
     wrapper.unmount()
   })
 })

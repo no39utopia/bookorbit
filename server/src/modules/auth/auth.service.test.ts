@@ -654,7 +654,7 @@ describe('AuthService', () => {
       expect(visitor).toMatchObject({ publicDemo: true, permissions: [Permission.DemoRestricted] });
 
       const admin = service.buildUserResponse(makeFullUser({ isSuperuser: true }) as never);
-      expect(admin.permissions).toEqual(['*']);
+      expect(admin.permissions).toEqual(['*', 'library_download']);
       expect(admin).not.toHaveProperty('publicDemo');
       const reader = service.buildUserResponse(makeFullUser({ permissions: ['library_download'] }) as never);
       expect(reader.permissions).toEqual(['library_download']);

@@ -829,7 +829,7 @@ describe('LibraryService', () => {
     libraryRepo.update.mockResolvedValue([{ ...library, excludePatterns }]);
     libraryRepo.findFoldersByLibrary.mockResolvedValue([{ id: 31, path: '/watched' }]);
 
-    await service.update(7, { excludePatterns });
+    await service.update(7, { excludePatterns }, TEST_ADMIN_REQUEST);
 
     expect(fileWatcherService.startWatcher).toHaveBeenCalledWith(7, ['/watched'], true, excludePatterns);
     expect(scannerService.startScanAsync).toHaveBeenCalledWith(7);

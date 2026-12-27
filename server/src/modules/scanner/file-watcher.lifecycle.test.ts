@@ -12,6 +12,7 @@ import { FileEventProcessorService } from './file-event-processor.service';
 import { FileWatcherService } from './file-watcher.service';
 import { ScanGateway } from './scan.gateway';
 import { ScannerService } from './scanner.service';
+import { buildPathExcludeMatcher } from '../../common/fs-walk.utils';
 
 const mockWatch = watch as MockedFunction<typeof watch>;
 
@@ -289,7 +290,7 @@ describe('FileWatcherService lifecycle and watcher controls', () => {
   it('logs errors when debounced process execution fails', async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(2, []);
-    (service as any).watchedLibraryPaths.set(2, ['/books']);
+    (service as any).watchedRoots.set(2, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     vi.spyOn(service as any, 'process').mockRejectedValue(new Error('process failed'));
 
     (service as any).schedule('delete', '/books/fail.epub', 2);

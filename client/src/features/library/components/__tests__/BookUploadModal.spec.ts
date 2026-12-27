@@ -25,13 +25,14 @@ const { dockTargetsMock, permissions } = vi.hoisted(() => ({
   permissions: { dockAccess: false },
 }))
 vi.mock('@/features/auth/composables/useAuth', () => ({ useAuth: () => ({ user: ref({ id: 12 }) }) }))
-vi.mock('@/features/auth/composables/usePermissions', () => ({
-  usePermissions: () => ({
-    hasPermission: (permission: string) =>
-      permission === Permission.LibraryUpload || (permission === Permission.BookDockAccess && permissions.dockAccess),
-    isSuperuser: ref(false),
-  }),
-}))
+vi.mock('@/features/auth/composables/usePermissions', () => {
+  const hasPermission = (permission: string) =>
+    permission === Permission.LibraryUpload || (permission === Permission.BookDockAccess && permissions.dockAccess)
+  // The fork's per-library checks read the explicit grant and the demo flag.
+  return {
+    usePermissions: () => ({ hasPermission, hasExplicitPermission: hasPermission, isDemoRestrictedAccount: ref(false), isSuperuser: ref(false) }),
+  }
+})
 vi.mock('@/features/book-dock/api/book-dock.api', () => ({ fetchDockUploadTargets: dockTargetsMock }))
 vi.mock('../../composables/useLibraries', () => ({
   useLibraries: () => ({ libraries, loaded, loading, error, fetchLibraries, refreshLibraries: vi.fn<() => Promise<void>>() }),

@@ -40,6 +40,7 @@ import { BookMetadataLockService } from '../book-metadata-lock/book-metadata-loc
 import { readEpubAudioTimelineSeconds } from '../reader/epub/epub-audio-timeline';
 import { inspectEpubMediaOverlayFields } from '../reader/epub/epub-media-overlay-capability';
 import { EMPTY_CONTENT_FILTER_RULES } from '@bookorbit/types';
+import { buildPathExcludeMatcher } from '../../common/fs-walk.utils';
 
 vi.mock('fs/promises', async () => {
   const actual = await vi.importActual('fs/promises');
@@ -3328,7 +3329,7 @@ describe('BookService', () => {
         new LibraryOperationGate(),
       );
       (watcher as any).subscriptions.set(7, []);
-      (watcher as any).watchedLibraryPaths.set(7, ['/path/to/library']);
+      (watcher as any).watchedRoots.set(7, new Map(['/path/to/library'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
       let release!: () => void;
       const pending = new Promise<void>((resolve) => {
         release = resolve;
@@ -3372,7 +3373,7 @@ describe('BookService', () => {
         expect(paths.every((path) => !selfWriteRegistry.isSuppressed(path))).toBe(true);
 
         await vi.advanceTimersByTimeAsync(WATCHER_DEBOUNCE_MS);
-        expect(processor.handleUnlink).toHaveBeenCalledExactlyOnceWith(paths[0], 7, undefined);
+        expect(processor.handleUnlink).toHaveBeenCalledExactlyOnceWith(paths[0], 7, expect.any(Function));
         if (fails) {
           expect(scanner.bufferBookMissingEvent).toHaveBeenCalledExactlyOnceWith(7, [3]);
           expect(scanner.bufferBooksUnavailableNotification).toHaveBeenCalledExactlyOnceWith(7, [3]);
