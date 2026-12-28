@@ -632,6 +632,7 @@ export class ScannerRepository {
             positionSeconds: source.positionSeconds,
             percentage: source.percentage,
             capturedAt: source.capturedAt,
+            clientKind: source.clientKind,
             revision: sql`${audiobookProgress.revision} + 1`,
             operationId: null,
             manifestRevision: null,
@@ -689,8 +690,15 @@ export class ScannerRepository {
   async findMissingBooksForLibraries(libraryIds: number[]) {
     if (libraryIds.length === 0) return [];
     return this.db
-      .select()
+      .select({
+        id: books.id,
+        libraryId: books.libraryId,
+        libraryFolderId: books.libraryFolderId,
+        folderPath: books.folderPath,
+        libraryFolderPath: libraryFolders.path,
+      })
       .from(books)
+      .innerJoin(libraryFolders, eq(libraryFolders.id, books.libraryFolderId))
       .where(and(inArray(books.libraryId, libraryIds), eq(books.status, 'missing')));
   }
 

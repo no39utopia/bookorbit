@@ -53,7 +53,7 @@ const {
   toggleSort,
 } = useBookFileTree(book)
 
-const canUpload = computed(() => !props.book?.libraryReadOnly && hasLibraryPermission(Permission.LibraryUpload, props.book?.libraryId))
+const canUpload = computed(() => !props.book?.libraryReadOnly && hasLibraryPermission(Permission.LibraryUpload, props.book?.libraryId, 'editor'))
 const canDownload = computed(() => hasLibraryPermission(Permission.LibraryDownload, props.book?.libraryId))
 const canEdit = computed(() => canEditMetadata.value && !props.book?.libraryReadOnly)
 const canDelete = computed(() => !props.book?.libraryReadOnly && hasLibraryPermission(Permission.LibraryDeleteBooks, props.book?.libraryId, 'editor'))

@@ -6,6 +6,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
 
 import { createPostgresClientConfig } from '../db/postgres-connection-config';
+import { waitForMigrationDatabase } from './migration-connection';
 import { dropUnreleasedMigrationRows, reconcileMigrationLedgerTimestamps } from './migration-ledger-compatibility';
 import { prepareLegacyLibraryOwnership } from './library-ownership-migration-compatibility';
 import { installPostgresExtensions } from './postgres-extensions';
@@ -41,6 +42,7 @@ async function runMigrations() {
   );
 
   try {
+    await waitForMigrationDatabase(pool);
     const client = await pool.connect();
     try {
       await client.query("SELECT pg_advisory_lock(hashtext('bookorbit'), hashtext('schema-migrations'))");

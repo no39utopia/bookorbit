@@ -111,10 +111,27 @@ function zipEntryIndex(files: unzipper.File[]): EpubZipEntryIndex {
  * decoded, so an entry whose name holds a literal escape such as `%20` is found only that way, but
  * it must not answer for the entry its escape decodes to. Within each tier the first entry wins.
  */
-export function findEpubZipEntry(files: unzipper.File[], path: string): unzipper.File | undefined {
-  const index = zipEntryIndex(files);
+function findIndexedEntry(index: EpubZipEntryIndex, path: string): unzipper.File | undefined {
   const clean = normalizeEpubZipPath(path);
   return index.exact.get(cleanEpubZipPath(path)) ?? index.decoded.get(clean) ?? index.caseless.get(clean.toLowerCase());
+}
+
+export function findEpubZipEntry(files: unzipper.File[], path: string): unzipper.File | undefined {
+  const index = zipEntryIndex(files);
+  const entry = findIndexedEntry(index, path);
+  if (entry || !path.includes('%')) return entry;
+
+  // Preserve the previous match for archives that mix literal @ with escape-looking filenames.
+  const atPath = path.replaceAll('%40', '@');
+  if (atPath !== path) {
+    const atEntry = findIndexedEntry(index, atPath);
+    if (atEntry) return atEntry;
+  }
+
+  // Only at ZIP lookup, after query and fragment parsing, can # and ? be filename characters.
+  // Decode the remaining escapes left by decodeURI except '/', which would change the path.
+  const literal = atPath.replace(/%(?:23|24|26|2B|2C|3A|3B|3D|3F)/gi, decodeURIComponent);
+  return literal === atPath ? undefined : findIndexedEntry(index, literal);
 }
 
 function parseClock(value: unknown): number | null {

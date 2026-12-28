@@ -29,6 +29,13 @@ const KEY = 'fake-provider';
 const COLOR = '#336699';
 const ICON = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
 const TITLE = 'Zero Coupling Novel';
+const AUDIOBOOK_TITLE = 'Zero Coupling Audiobook';
+const AUDIOBOOK_EDITIONS = [
+  { providerId: 'audio-abridged', abridged: true },
+  { providerId: 'audio-unabridged', abridged: false },
+  { providerId: 'audio-unspecified' },
+  { providerId: 'audio-invalid', abridged: 'false' },
+].map((edition) => ({ title: AUDIOBOOK_TITLE, mediaType: 'audiobook', ...edition }));
 const EDITION_ID = 'fp/edition 2';
 const EDITION_PATH = '/book/fp%2Fedition%202';
 const EDITION_TITLE = 'Zero Coupling Novel, revised edition';
@@ -77,14 +84,15 @@ class FakeProvider {
         color: COLOR,
         version: '1.0.0',
         lookup: true,
-        mediaTypes: ['book'],
+        mediaTypes: ['book', 'audiobook'],
         searchParams: ['isbn', 'limit'],
-        supportedFields: ['title', 'authors', 'description', 'publisher', 'publishedDate', 'pageCount', 'isbn', 'communityRating'],
+        supportedFields: ['title', 'authors', 'description', 'publisher', 'publishedDate', 'pageCount', 'isbn', 'communityRating', 'abridged'],
         bookUrlTemplate: 'https://fake.example/books/{id}',
       });
     }
     if (this.unavailable) return send(503, { error: 'Fixture provider unavailable' });
     if (url.pathname === '/search') {
+      if (url.searchParams.get('mediaType') === 'audiobook') return send(200, { matches: AUDIOBOOK_EDITIONS });
       switch (url.searchParams.get('query')) {
         case 'Fixture timeout':
           res.once('close', () => this.timeoutConnectionsClosed++);
@@ -109,6 +117,8 @@ class FakeProvider {
     if (lookup) {
       if (url.pathname === EDITION_PATH) return send(200, this.edition());
       if (lookup[1] === 'fp-1') return send(200, this.record('fp-1'));
+      const audiobook = AUDIOBOOK_EDITIONS.find((edition) => edition.providerId === lookup[1]);
+      if (audiobook) return send(200, audiobook);
       return send(404, { error: 'Not found' });
     }
     send(404, { error: 'Not found' });
@@ -373,6 +383,34 @@ describe('External metadata providers (e2e)', { timeout: SCENARIO_TIMEOUT_MS }, 
     expect(response.json()).toBeNull();
     expect(fake.calls.at(-1)?.url.pathname).toBe('/book/missing-edition');
     expect(await persistedMetadata()).toEqual(before);
+  });
+
+  it('preserves boolean abridged values in audiobook search and lookup', async () => {
+    const params = new URLSearchParams({ title: AUDIOBOOK_TITLE, providers: KEY, mediaKind: 'audiobook', resultsPerProvider: '4' });
+    const headers = authHeader(reader.accessToken);
+    const stream = await fetch(`${apiBase}/api/v1/metadata-fetch/stream?${params}`, { headers });
+    expect(stream.status).toBe(200);
+    const candidates = (await stream.text())
+      .split('\n')
+      .filter((line) => line.startsWith('data:'))
+      .map((line) => JSON.parse(line.slice('data:'.length)) as MetadataSearchCandidateEvent);
+
+    for (const [providerId, abridged] of [
+      ['audio-abridged', true],
+      ['audio-unabridged', false],
+      ['audio-unspecified', undefined],
+      ['audio-invalid', undefined],
+    ] as const) {
+      const result = candidates.find((candidate) => candidate.providerId === providerId);
+      expect(result).toMatchObject({ provider: KEY, providerId });
+      expect(result?.abridged).toBe(abridged);
+
+      const lookup = await fetch(`${apiBase}/api/v1/metadata-fetch/lookup?provider=${KEY}&id=${providerId}`, { headers });
+      expect(lookup.status).toBe(200);
+      const found = (await lookup.json()) as MetadataSearchCandidateEvent;
+      expect(found).toMatchObject({ provider: KEY, providerId });
+      expect(found.abridged).toBe(abridged);
+    }
   });
 
   it('accepts the provider in field rules, and a refresh then stores its id, rating and link', async () => {

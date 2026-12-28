@@ -1,6 +1,7 @@
 import { mkdtemp, rm } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import { buildPathExcludeMatcher } from '../../common/fs-walk.utils';
 import { LibraryOperationGate } from '../../common/services/library-operation-gate.service';
 import { SelfWriteRegistry } from '../../common/services/self-write-registry.service';
 
@@ -54,7 +55,9 @@ describe('onApplicationBootstrap()', () => {
     const db = {
       select: vi
         .fn()
-        .mockReturnValueOnce({ from: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([{ id: 42, readOnly: true }]) }) })
+        .mockReturnValueOnce({
+          from: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([{ id: 42, readOnly: true, excludePatterns: ['#SyncVersion'] }]) }),
+        })
         .mockReturnValueOnce({ from: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([{ path: '/books' }]) }) }),
     };
     const { service } = makeService(db);
@@ -62,7 +65,7 @@ describe('onApplicationBootstrap()', () => {
 
     await expect(service.onApplicationBootstrap()).resolves.toBeUndefined();
 
-    expect(startWatcher).toHaveBeenCalledWith(42, ['/books'], true);
+    expect(startWatcher).toHaveBeenCalledWith(42, ['/books'], true, ['#SyncVersion']);
     await service.onModuleDestroy();
   });
 });
@@ -105,8 +108,8 @@ describe('process()', () => {
 
     await (service as any).process('delete', '/books/Author', 3);
 
-    expect(processor.handleUnlink).toHaveBeenCalledWith('/books/Author', 3);
-    expect(processor.handleUnlinkDir).toHaveBeenCalledWith('/books/Author', 3);
+    expect(processor.handleUnlink).toHaveBeenCalledWith('/books/Author', 3, undefined);
+    expect(processor.handleUnlinkDir).toHaveBeenCalledWith('/books/Author', 3, undefined);
     expect(gateway.emitBookMissing).not.toHaveBeenCalled();
     expect((scannerService as any).bufferBookMissingEvent).toHaveBeenCalledWith(3, [20]);
     expect((scannerService as any).bufferBooksUnavailableNotification).toHaveBeenCalledWith(3, [20]);
@@ -119,7 +122,7 @@ describe('process()', () => {
 
     await (service as any).process('create', '/books/Author/book.epub', 1);
 
-    expect(processor.handleCreate).toHaveBeenCalledWith('/books/Author/book.epub', 1);
+    expect(processor.handleCreate).toHaveBeenCalledWith('/books/Author/book.epub', 1, undefined);
     expect((gateway as any).emitBookRestored).toHaveBeenCalledWith({ libraryId: 1, bookIds: [7] });
     expect((scannerService as any).bufferBooksRestoredNotification).toHaveBeenCalledWith(1, [7]);
     expect((scannerService as any).reconcileCoverSlotsAsync).toHaveBeenCalledWith([7]);
@@ -225,25 +228,25 @@ describe('schedule() debounce', () => {
   it('rechecks queued watcher paths after a registry rebind and drops only paths no longer watched', async () => {
     const { service, libraryGate, processor } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books/old', '/books/keep']);
+    (service as any).watchedRoots.set(1, new Map(['/books/old', '/books/keep'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const release = libraryGate.tryAcquire(1, 'library_rebind')!;
     (service as any).schedule('create', '/books/old/removed.epub', 1);
     (service as any).schedule('create', '/books/keep/retained.epub', 1);
     await vi.advanceTimersByTimeAsync(WATCHER_DEBOUNCE_MS);
     expect(processor.handleCreate).not.toHaveBeenCalled();
 
-    (service as any).watchedLibraryPaths.set(1, ['/books/new', '/books/keep']);
+    (service as any).watchedRoots.set(1, new Map(['/books/new', '/books/keep'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     release();
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(processor.handleCreate).toHaveBeenCalledExactlyOnceWith('/books/keep/retained.epub', 1);
+    expect(processor.handleCreate).toHaveBeenCalledExactlyOnceWith('/books/keep/retained.epub', 1, expect.any(Function));
   });
 
   it('debounces rapid events for the same path — process called only once', async () => {
     const { service } = makeService();
     // Register a subscription so the orphaned-timer guard lets events through
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
 
     (service as any).schedule('delete', '/books/file.epub', 1);
@@ -260,7 +263,7 @@ describe('schedule() debounce', () => {
   it('last event type wins when delete and create race for the same path', async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
 
     (service as any).schedule('delete', '/books/file.epub', 1);
@@ -276,8 +279,7 @@ describe('schedule() debounce', () => {
   it("ignores a hidden entry below the library root - the write path's own temp file", async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map([['/books', buildPathExcludeMatcher('/books', [], true)]]));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
 
     (service as any).schedule('create', '/books/Author/Book/.bookorbit-write-abc.mp3', 1);
@@ -294,8 +296,7 @@ describe('schedule() debounce', () => {
   it('still processes events under a library root that is itself hidden', async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
-    (service as any).watchedLibraryPaths.set(1, ['/mnt/.private/books']);
+    (service as any).watchedRoots.set(1, new Map([['/mnt/.private/books', buildPathExcludeMatcher('/mnt/.private/books', [], true)]]));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
 
     (service as any).schedule('create', '/mnt/.private/books/Author/book.mp3', 1);
@@ -309,7 +310,7 @@ describe('schedule() debounce', () => {
   it('does not debounce events for different paths', async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
 
     (service as any).schedule('delete', '/books/file-a.epub', 1);
@@ -325,7 +326,7 @@ describe('schedule() debounce', () => {
     const { service, selfWriteRegistry } = makeService();
     const path = '/books/file.epub';
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
     selfWriteRegistry.begin([path]);
 
@@ -347,7 +348,7 @@ describe('schedule() debounce', () => {
     const { service, selfWriteRegistry } = makeService();
     const path = '/books/file.epub';
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
     selfWriteRegistry.begin([path]);
 
@@ -365,7 +366,7 @@ describe('schedule() debounce', () => {
     const { service, scannerService, selfWriteRegistry } = makeService();
     const path = '/books/file.epub';
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const scheduleFolderScanSpy = vi.spyOn(service as any, 'scheduleFolderScan');
     selfWriteRegistry.begin([path]);
 
@@ -382,7 +383,7 @@ describe('schedule() debounce', () => {
     const { service, processor, selfWriteRegistry } = makeService();
     const path = '/books/file.epub';
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const scheduleFolderScanSpy = vi.spyOn(service as any, 'scheduleFolderScan');
     processor.handleCreate = vi.fn().mockResolvedValue({ type: 'scan-required', scope: 'file' });
     selfWriteRegistry.begin([path]);
@@ -402,7 +403,7 @@ describe('reconcile()', () => {
   it('emits book-restored for each restored result from reconcileMissingBooks', async () => {
     const { service, processor, gateway, scannerService } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     (processor.reconcileMissingBooks as vi.Mock).mockResolvedValue([
       { type: 'book-restored', libraryId: 1, bookIds: [10, 11] },
       { type: 'book-restored', libraryId: 2, bookIds: [20] },
@@ -420,7 +421,7 @@ describe('reconcile()', () => {
   it('buffers book-missing and emits move or transfer results from reconcileMissingBooks', async () => {
     const { service, processor, gateway, scannerService } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     (processor.reconcileMissingBooks as vi.Mock).mockResolvedValue([
       { type: 'book-missing', libraryId: 1, bookIds: [20] },
       { type: 'book-moved', libraryId: 1, bookIds: [30] },
@@ -442,7 +443,7 @@ describe('reconcile()', () => {
   it('emits book-transferred from cross-library reconcile results', async () => {
     const { service, processor, gateway } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     (service as any).subscriptions.set(2, []);
     (processor.reconcileMissingBooks as vi.Mock).mockResolvedValue([{ type: 'book-transferred', fromLibraryId: 1, toLibraryId: 2, bookIds: [50] }]);
 
@@ -457,7 +458,7 @@ describe('reconcile()', () => {
   it('does nothing when reconcileMissingBooks returns empty', async () => {
     const { service, gateway } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
 
     await (service as any).reconcile();
 
@@ -504,7 +505,7 @@ describe('scheduleFolderScan() debounce', () => {
 
   it('fires separate scans for root-level files because each file is its own book candidate', async () => {
     const { service, scannerService } = makeService();
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map([['/books', buildPathExcludeMatcher('/books', [], true)]]));
 
     (service as any).scheduleFolderScan('/books/first.epub', 1);
     (service as any).scheduleFolderScan('/books/second.epub', 1);
@@ -551,7 +552,7 @@ describe('dir-level coalescing', () => {
   it('drops individual file events when folder scan is pending for parent dir', async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
 
     (service as any).pendingFolderScanTimers.set('1:/books/Author/Book', { timer: setTimeout(() => {}, 10000), libraryId: 1 });
@@ -566,7 +567,7 @@ describe('dir-level coalescing', () => {
   it('processes events when no folder scan is pending', async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
 
     (service as any).schedule('create', '/books/Author/Book/file.epub', 1);
@@ -588,7 +589,7 @@ describe('pauseWatcher() / resumeWatcher()', () => {
   it('drops events while paused and delivers them again after resuming', async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
 
     expect(service.pauseWatcher(1)).toBe(true);
@@ -610,7 +611,7 @@ describe('pauseWatcher() / resumeWatcher()', () => {
   it('discards events that were already pending when the pause began', async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(1, []);
-    (service as any).watchedLibraryPaths.set(1, ['/books']);
+    (service as any).watchedRoots.set(1, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     const processSpy = vi.spyOn(service as any, 'process').mockResolvedValue(undefined);
 
     (service as any).schedule('create', '/books/inflight.epub', 1);

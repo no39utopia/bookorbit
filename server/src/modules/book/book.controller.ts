@@ -4,6 +4,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  DefaultValuePipe,
   Delete,
   ForbiddenException,
   Get,
@@ -14,12 +15,14 @@ import {
   Logger,
   NotFoundException,
   Param,
+  ParseBoolPipe,
   ParseIntPipe,
   Patch,
   Post,
   Put,
   Query,
   Res,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ZipArchive } from 'archiver';
 import { createReadStream } from 'fs';
@@ -27,7 +30,9 @@ import { stat } from 'fs/promises';
 import type { FastifyReply } from 'fastify';
 import { RouteConfig } from '@nestjs/platform-fastify';
 import { KeyReadSafe } from '../../common/decorators/api-key-policy.decorator';
+import { ClientLabel } from '../../common/decorators/client-label.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { RequestAbortInterceptor } from '../../common/interceptors/request-abort.interceptor';
 import { SaveCawpileDto } from '../../common/dto/save-cawpile.dto';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
 import { RequireScopedPermission } from '../../common/decorators/require-scoped-permission.decorator';
@@ -60,7 +65,7 @@ import { UpsertAudioProgressDto } from './dto/upsert-audio-progress.dto';
 import { UpdateBookMetadataAndLocksDto } from './dto/update-book-metadata-and-locks.dto';
 import { UpdateBookMetadataDto } from './dto/update-book-metadata.dto';
 import { UpdateBookAddedAtDto } from './dto/update-book-added-at.dto';
-import { CoverImageQueryDto, CoverReadQueryDto } from './dto/cover-read-query.dto';
+import { CoverImageQueryDto, ThumbnailQueryDto } from './dto/cover-read-query.dto';
 import { ReExtractCoverQueryDto } from './dto/re-extract-cover-query.dto';
 import { UpdatePersonalNoteDto } from './dto/update-personal-note.dto';
 import { UpdatePersonalRatingDto } from './dto/update-personal-rating.dto';
@@ -163,9 +168,14 @@ export class BookController {
   }
 
   @Post('query')
+  @UseInterceptors(RequestAbortInterceptor)
   @KeyReadSafe()
-  globalQuery(@Body(BookQueryPipe) query: BookQuery, @CurrentUser() user: RequestUser) {
-    return this.bookService.globalQuery(user, query);
+  globalQuery(
+    @Body(BookQueryPipe) query: BookQuery,
+    @CurrentUser() user: RequestUser,
+    @Query('matchAllTerms', new DefaultValuePipe(false), ParseBoolPipe) matchAllTerms: boolean,
+  ) {
+    return this.bookService.globalQuery(user, query, matchAllTerms);
   }
 
   @Post('bulk-refresh-metadata')
@@ -197,6 +207,22 @@ export class BookController {
         action: AuditAction.BookBulkCoverReextract,
         resource: AuditResource.Book,
         description: (count) => `Bulk re-extracted covers for ${count} book${count !== 1 ? 's' : ''}`,
+      },
+    });
+  }
+
+  @Post('bulk-reset-sort-title')
+  @ForbidPermission(Permission.DemoRestricted, 'Demo-restricted account cannot perform bulk edits')
+  async bulkResetSortTitle(@Body() dto: BulkBookIdsDto, @CurrentUser() user: RequestUser, @Res() reply: FastifyReply) {
+    const ids = await this.bookService.resolveSelectionToIds(dto, user, 'editor', Permission.LibraryEditMetadata);
+    await this.bulkRuns.startAndStream(reply, {
+      kind: 'book-reset-sort-title',
+      subjectIds: ids,
+      actor: user,
+      audit: {
+        action: AuditAction.BookBulkResetSortTitle,
+        resource: AuditResource.Book,
+        description: (count) => `Bulk reset sort titles for ${count} book${count !== 1 ? 's' : ''}`,
       },
     });
   }
@@ -375,10 +401,14 @@ export class BookController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: RequestUser,
     @Res() reply: FastifyReply,
-    @Query() query: CoverReadQueryDto = {},
+    @Query() query: ThumbnailQueryDto = {},
     @Headers('if-none-match') ifNoneMatch?: string,
   ) {
-    const thumbnailPath = await this.bookService.getThumbnailPath(id, user, { medium: query.medium, strict: query.strict });
+    const thumbnailPath = await this.bookService.getThumbnailPath(id, user, {
+      medium: query.medium,
+      strict: query.strict,
+      preferredMediaKind: query.preferredMediaKind,
+    });
     if (!thumbnailPath) throw new NotFoundException(`No thumbnail for book ${id}`);
 
     const { mtimeMs } = await stat(thumbnailPath);
@@ -541,8 +571,13 @@ export class BookController {
   }
 
   @Post('files/:fileId/progress')
-  async saveFileProgress(@Param('fileId', ParseIntPipe) fileId: number, @Body() dto: SaveProgressDto, @CurrentUser() user: RequestUser) {
-    await this.bookService.saveProgress(user.id, fileId, dto, user);
+  async saveFileProgress(
+    @Param('fileId', ParseIntPipe) fileId: number,
+    @Body() dto: SaveProgressDto,
+    @CurrentUser() user: RequestUser,
+    @ClientLabel() savedFrom: string | null,
+  ) {
+    await this.bookService.saveProgress(user.id, fileId, dto, user, undefined, savedFrom);
   }
 
   @Delete('files/:fileId/progress')
@@ -581,8 +616,13 @@ export class BookController {
 
   @Patch(':id/audio-progress')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async saveAudioProgress(@Param('id', ParseIntPipe) id: number, @Body() dto: UpsertAudioProgressDto, @CurrentUser() user: RequestUser) {
-    await this.bookService.saveAudioProgress(user.id, id, dto, user);
+  async saveAudioProgress(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpsertAudioProgressDto,
+    @CurrentUser() user: RequestUser,
+    @ClientLabel() savedFrom: string | null,
+  ) {
+    await this.bookService.saveAudioProgress(user.id, id, dto, user, savedFrom);
   }
 
   @ResolvesMergedBook({ params: ['id'] })

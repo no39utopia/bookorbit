@@ -12,6 +12,7 @@ import { FileEventProcessorService } from './file-event-processor.service';
 import { FileWatcherService } from './file-watcher.service';
 import { ScanGateway } from './scan.gateway';
 import { ScannerService } from './scanner.service';
+import { buildPathExcludeMatcher } from '../../common/fs-walk.utils';
 
 const mockWatch = watch as MockedFunction<typeof watch>;
 
@@ -204,8 +205,8 @@ describe('FileWatcherService lifecycle and watcher controls', () => {
     (service as any).pendingCrossLibraryReconcileTimer = rescanTimer;
     (service as any).pendingCrossLibraryReconcileLibraryIds.add(11);
     (service as any).pendingCrossLibraryReconcileLibraryIds.add(99);
-    (service as any).watchedLibraryPaths.set(11, ['/books/a']);
-    (service as any).watchedLibraryPaths.set(99, ['/books/b']);
+    (service as any).watchedRoots.set(11, new Map());
+    (service as any).watchedRoots.set(99, new Map());
 
     const suppressionTimerA = setTimeout(() => undefined, 1000);
     const suppressionTimerB = setTimeout(() => undefined, 1000);
@@ -222,8 +223,8 @@ describe('FileWatcherService lifecycle and watcher controls', () => {
     expect((service as any).pendingFolderScanTimers.has('/books/b')).toBe(true);
     expect((service as any).pendingCrossLibraryReconcileLibraryIds.has(11)).toBe(false);
     expect((service as any).pendingCrossLibraryReconcileLibraryIds.has(99)).toBe(true);
-    expect((service as any).watchedLibraryPaths.has(11)).toBe(false);
-    expect((service as any).watchedLibraryPaths.has(99)).toBe(true);
+    expect((service as any).watchedRoots.has(11)).toBe(false);
+    expect((service as any).watchedRoots.has(99)).toBe(true);
     expect((service as any).suppressedDirScans.has(11)).toBe(false);
     expect((service as any).suppressedDirScanTimers.has('11:/books/new')).toBe(false);
     expect((service as any).suppressedDirScanTimers.has('12:/books/other')).toBe(true);
@@ -289,7 +290,7 @@ describe('FileWatcherService lifecycle and watcher controls', () => {
   it('logs errors when debounced process execution fails', async () => {
     const { service } = makeService();
     (service as any).subscriptions.set(2, []);
-    (service as any).watchedLibraryPaths.set(2, ['/books']);
+    (service as any).watchedRoots.set(2, new Map(['/books'].map((root) => [root, buildPathExcludeMatcher(root, [], true)])));
     vi.spyOn(service as any, 'process').mockRejectedValue(new Error('process failed'));
 
     (service as any).schedule('delete', '/books/fail.epub', 2);

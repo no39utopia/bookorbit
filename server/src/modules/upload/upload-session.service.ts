@@ -86,17 +86,15 @@ export class UploadSessionService implements OnApplicationBootstrap {
       supportedFormats: [...UPLOAD_SUPPORTED_FORMATS],
       canUploadToLibrary,
       canUseBookDock: this.hasPermission(user, Permission.BookDockAccess),
-      libraries: canUploadToLibrary
-        ? libraryRows.map((library) => ({
-            id: library.id,
-            name: library.name,
-            allowedFormats: library.allowedFormats,
-            organizationMode: library.organizationMode === 'book_per_file' ? ('book_per_file' as const) : ('book_per_folder' as const),
-            folders: folderRows
-              .filter((folder) => folder.libraryId === library.id)
-              .map((folder) => ({ id: folder.id, name: basename(folder.path) || library.name })),
-          }))
-        : [],
+      libraries: libraryRows.map((library) => ({
+        id: library.id,
+        name: library.name,
+        allowedFormats: library.allowedFormats,
+        organizationMode: library.organizationMode === 'book_per_file' ? ('book_per_file' as const) : ('book_per_folder' as const),
+        folders: folderRows
+          .filter((folder) => folder.libraryId === library.id)
+          .map((folder) => ({ id: folder.id, name: basename(folder.path) || library.name })),
+      })),
     };
   }
 
@@ -209,6 +207,7 @@ export class UploadSessionService implements OnApplicationBootstrap {
       let row = await this.reconcileSize(await this.owned(id, user));
       if (row.status === 'completed' || row.status === 'processing') return this.toResponse(row);
       this.assertReceiving(row);
+      await this.assertLibraryUploadPermission(user, row);
       if (row.receivedBytes !== row.sizeBytes) {
         throw uploadError.invalidSessionState(`Upload is incomplete: ${row.receivedBytes} of ${row.sizeBytes} bytes received`);
       }
@@ -223,14 +222,16 @@ export class UploadSessionService implements OnApplicationBootstrap {
       await this.refuseUnreadable(row, () => this.validator.validateContent(row.stagingPath, format));
       row = (await this.repo.update(row.id, { status: 'processing', errorCode: null, errorMessage: null }))!;
 
+      let fileStream: ReturnType<typeof createReadStream> | undefined;
       try {
         if (row.targetKind === 'library') {
           if (!row.targetLibraryId) throw uploadError.invalidTarget('Target library no longer exists');
+          fileStream = createReadStream(row.stagingPath);
           const stored = await this.uploadService.uploadForSession(
             row.targetLibraryId,
             row.targetFolderId ?? undefined,
             row.filename,
-            createReadStream(row.stagingPath),
+            fileStream,
             user,
             row.id,
           );
@@ -238,7 +239,8 @@ export class UploadSessionService implements OnApplicationBootstrap {
           void this.finishStoredBook(row, stored);
         } else if (row.targetKind === 'existing_book') {
           if (!row.targetBookId) throw uploadError.invalidTarget('Target book no longer exists');
-          const result = await this.uploadService.addFileToBook(row.targetBookId, row.filename, createReadStream(row.stagingPath), user);
+          fileStream = createReadStream(row.stagingPath);
+          const result = await this.uploadService.addFileToBook(row.targetBookId, row.filename, fileStream, user);
           row = (await this.repo.update(row.id, {
             status: 'completed',
             resultBookId: row.targetBookId,
@@ -262,6 +264,8 @@ export class UploadSessionService implements OnApplicationBootstrap {
       } catch (error) {
         await this.failImport(row.id, error);
         throw error;
+      } finally {
+        fileStream?.destroy();
       }
     });
   }
@@ -481,6 +485,21 @@ export class UploadSessionService implements OnApplicationBootstrap {
   /** Provided by the book request module, which imports this one. */
   private requestReceiver(): RequestUploadReceiver {
     return this.moduleRef.get(RequestUploadReceiver, { strict: false });
+  }
+
+  /**
+   * An upload right can be withdrawn between the first chunk and completion. Checking it again before
+   * the session moves to processing leaves the session receiving, so it can finish once access returns.
+   * The right is the per-library one: owners upload to their own libraries without a global grant.
+   */
+  private async assertLibraryUploadPermission(
+    user: RequestUser,
+    row: { targetKind: string; targetLibraryId: number | null; targetBookId: number | null },
+  ) {
+    let libraryId = row.targetKind === 'library' ? row.targetLibraryId : null;
+    if (row.targetKind === 'existing_book' && row.targetBookId !== null)
+      libraryId = (await this.repo.findBookTarget(row.targetBookId))?.libraryId ?? null;
+    if (libraryId !== null) await this.libraryService.verifyPermission(user, libraryId, Permission.LibraryUpload);
   }
 
   private hasPermission(user: RequestUser, permission: Permission): boolean {

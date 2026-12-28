@@ -199,15 +199,17 @@ export class KoreaderAnnotationExchangeService {
       const match = matches.get(hash);
       if (!match || match.progressCompatible === false) return [];
       const pdfFileId = devicePdfFileId(dto.pdfAdds, match);
-      return [{ hash, deviceId: exchangeDeviceId(dto.deviceId, hash), bookId: match.bookId, ...(pdfFileId !== null ? { pdfFileId } : {}) }];
+      return [
+        {
+          hash,
+          deviceId: exchangeDeviceId(dto.deviceId, hash),
+          bookId: match.bookId,
+          bookFileId: match.bookFileId,
+          ...(pdfFileId !== null ? { pdfFileId } : {}),
+        },
+      ];
     });
-    const pendingKeys = await this.annotationSync.findPendingDeviceBooks(
-      user.id,
-      'koreader',
-      pairs.map(({ deviceId, bookId, pdfFileId }) => ({ deviceId, bookId, ...(pdfFileId !== undefined ? { pdfFileId } : {}) })),
-      'xpointer',
-      this.positionConverter.version,
-    );
+    const pendingKeys = await this.annotationSync.findPendingDeviceBooks(user.id, 'koreader', pairs, 'xpointer', this.positionConverter.version);
     const pending = pairs.filter((pair) => pendingKeys.has(`${pair.deviceId}:${pair.bookId}`)).map((pair) => pair.hash);
     this.logger.log(
       `[${PENDING_EVENT}] [end] userId=${user.id} deviceId=${dto.deviceId.slice(0, 8)} durationMs=${Date.now() - startedAtMs} asked=${hashes.length} matched=${pairs.length} pending=${pending.length} - pending annotation books listed`,
@@ -341,7 +343,15 @@ export class KoreaderAnnotationExchangeService {
     }
 
     const addScope: AddPositionScope | undefined = pdfFileId !== null ? { kind: 'koreaderPdf', bookFileId: pdfFileId } : undefined;
-    const pushDown = await this.annotationSync.computePushDown(userId, 'koreader', deviceId, bookId, PUSH_DOWN_PAGE, addScope);
+    const pushDown = await this.annotationSync.computePushDown(
+      userId,
+      'koreader',
+      deviceId,
+      bookId,
+      PUSH_DOWN_PAGE,
+      { bookFileId, converterVersion: this.positionConverter.version },
+      addScope,
+    );
 
     const deleteEntries: ExchangeDeleteEntry[] = pushDown.deletes.map(({ state, annotation }) => ({
       serverId: annotation.id,
@@ -441,14 +451,12 @@ export class KoreaderAnnotationExchangeService {
         !differentFile &&
         position.status !== 'failed' &&
         (position.converterVersion == null || position.converterVersion >= converterVersion);
-      const retryable = differentFile || position == null || position.converterVersion == null || position.converterVersion < converterVersion;
-
       if (!usable) {
-        if (conversionBudget > 0 && retryable) {
+        if (conversionBudget > 0) {
           conversionBudget -= 1;
           convertible.push(annotation);
         } else {
-          conversionDeferred ||= retryable;
+          conversionDeferred = true;
           skippedNoPosition += 1;
         }
         continue;
@@ -487,7 +495,7 @@ export class KoreaderAnnotationExchangeService {
       pageno: ((position.extras as { pageno?: number } | null)?.pageno ?? null) as number | null,
     }));
 
-    return { addEntries, skippedNoPosition, conversionDeferred: conversionDeferred && converted.size > 0 };
+    return { addEntries, skippedNoPosition, conversionDeferred };
   }
 
   /**
@@ -557,6 +565,7 @@ export class KoreaderAnnotationExchangeService {
     positions: Map<number, DevicePositionsByFormat>,
   ): Promise<Map<number, Pick<AnnotationPosition, 'format' | 'pos0' | 'pos1' | 'extras'>>> {
     const converted = new Map<number, Pick<AnnotationPosition, 'format' | 'pos0' | 'pos1' | 'extras'>>();
+    const failed: AnnotationRow[] = [];
     for (const annotation of annotationRows) {
       const formats = positions.get(annotation.id);
       let cfi = formats?.cfi?.pos0;
@@ -570,14 +579,20 @@ export class KoreaderAnnotationExchangeService {
         });
         if (outcome.status !== 'failed' && outcome.cfi) cfi = outcome.cfi;
       }
-      if (!cfi) continue;
+      if (!cfi) {
+        failed.push(annotation);
+        continue;
+      }
 
       const outcome = await this.positionConverter.cfiToXpointer({
         bookFileId,
         cfi,
         text: annotation.text || null,
       });
-      if (outcome.status === 'failed' || !outcome.pos0 || !outcome.pos1) continue;
+      if (outcome.status === 'failed' || !outcome.pos0 || !outcome.pos1) {
+        failed.push(annotation);
+        continue;
+      }
 
       await this.annotationSync.upsertGeneratedPosition({
         annotationId: annotation.id,
@@ -596,6 +611,9 @@ export class KoreaderAnnotationExchangeService {
         pos1: outcome.pos1,
         extras: outcome.chapterIndex != null ? { chapterIndex: outcome.chapterIndex } : null,
       });
+    }
+    if (failed.length > 0) {
+      await this.annotationSync.recordXpointerFailures(userId, { bookFileId, converterVersion: this.positionConverter.version }, failed);
     }
     return converted;
   }

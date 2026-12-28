@@ -308,6 +308,7 @@ export class LibraryService {
               library.id,
               folders.map((folder) => folder.path),
               library.readOnly,
+              library.excludePatterns,
             )
           : undefined,
       () => this.scanScheduler.syncSchedule(library.id, dto.autoScanCronExpression ?? null),
@@ -344,7 +345,7 @@ export class LibraryService {
     }
     // Path writers resolve their library from the folder list: hold it while folders, the file mode or the watcher change.
     using roots =
-      dto.folders !== undefined || dto.readOnly !== undefined || dto.watch !== undefined
+      dto.folders !== undefined || dto.readOnly !== undefined || dto.watch !== undefined || dto.excludePatterns !== undefined
         ? libraryFilePolicy.beginRootChange(dto.folders !== undefined ? id : undefined)
         : null;
     if (dto.folders === undefined) {
@@ -463,14 +464,17 @@ export class LibraryService {
         this.logger.warn(`[library.update] [fail] libraryId=${id} - settings committed; retry the scan schedule or restart to reconcile`);
       }
     }
-    // A mode change switches the watcher between native events and polling, so a running watcher restarts.
-    if (folderChange || (dto.watch !== undefined && dto.watch !== existing.watch) || (modeChanged && library.watch)) {
+    // A mode change switches the watcher between native events and polling, and new exclusions change what it
+    // ignores, so a running watcher restarts.
+    const exclusionsChanged = dto.excludePatterns !== undefined && !isDeepStrictEqual(dto.excludePatterns, existing.excludePatterns);
+    if (folderChange || (dto.watch !== undefined && dto.watch !== existing.watch) || ((modeChanged || exclusionsChanged) && library.watch)) {
       try {
         if (library.watch)
           await this.fileWatcherService.startWatcher(
             id,
             folders.map((folder) => folder.path),
             library.readOnly,
+            library.excludePatterns,
           );
         else await this.fileWatcherService.stopWatcher(id);
       } catch (error) {

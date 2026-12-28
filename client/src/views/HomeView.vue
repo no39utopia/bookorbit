@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useLibraryPermissions } from '@/features/library/composables/useLibraryPermissions'
 import LibraryCreatorModal from '@/features/library/components/LibraryCreatorModal.vue'
 import { computed, defineAsyncComponent, onUnmounted, provide, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -69,6 +68,7 @@ import { formatRelativeTimeFromNow } from '@/i18n/formatters'
 import { useEffectiveViewMode } from '@/composables/useEffectiveViewMode'
 import { useViewDisplaySettings } from '@/composables/useViewDisplaySettings'
 import { useLibraries } from '@/features/library/composables/useLibraries'
+import { useLibraryPermissions } from '@/features/library/composables/useLibraryPermissions'
 import { useLibraryUploadEvents } from '@/features/library/composables/useLibraryUploadEvents'
 import { useScrollRestoreOnActivate } from '@/features/book/composables/useScrollRestoreOnActivate'
 import { useScanProgress } from '@/features/scanner/composables/useScanProgress'
@@ -407,7 +407,12 @@ async function savedOwnedLibrary() {
 }
 const { hasLibraryPermission } = useLibraryPermissions()
 const canManageLibraries = computed(() => administratorMode.value || hasLibraryPermission('manage_libraries', libraryId.value, 'editor'))
-const canUpload = computed(() => administratorMode.value || hasLibraryPermission('library_upload', libraryId.value))
+const canUpload = computed(
+  () =>
+    !!currentLibrary.value &&
+    !currentLibrary.value.readOnly &&
+    (administratorMode.value || hasLibraryPermission('library_upload', libraryId.value, 'editor')),
+)
 const canExport = computed(() => hasLibraryPermission('library_download', libraryId.value) && !isDemoRestrictedAccount.value)
 const hasPageMenu = computed(
   () =>
@@ -632,6 +637,7 @@ const {
   hideInFlight,
   handleBulkRefreshMetadata,
   handleBulkReExtractCover,
+  handleBulkResetSortTitles,
   handleBulkEmbedAudioCover,
   handleDownloadFiles,
   handleBulkSetStatus,
@@ -1199,6 +1205,7 @@ defineOptions({ name: 'HomeView' })
     </Transition>
 
     <SelectionActionBar
+      allow-sort-title-reset
       allow-generation
       @open-generation="generation.open"
       :read-only-selection="readOnlySelection"
@@ -1209,6 +1216,7 @@ defineOptions({ name: 'HomeView' })
       :count="querySelection ? querySelection.total : selectedCount"
       :in-flight="inFlight"
       :query-scoped="querySelection !== null"
+      :sort-title-reset-count="querySelection?.editionTotal"
       @send="sendBookOpen = true"
       @download="handleDownloadFiles"
       @export-metadata="openMetadataExport(querySelection ? 'all-matching' : 'selected')"
@@ -1224,6 +1232,7 @@ defineOptions({ name: 'HomeView' })
       @edit-individually="handleEditIndividually"
       @refresh-metadata="handleBulkRefreshMetadata"
       @re-extract-cover="handleBulkReExtractCover"
+      @reset-sort-titles="handleBulkResetSortTitles"
       @embed-audio-cover="handleBulkEmbedAudioCover"
       @set-status="handleBulkSetStatus"
       @set-rating="handleBulkSetRating"

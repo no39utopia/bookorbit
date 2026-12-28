@@ -2,6 +2,7 @@ import { AuditAction, AuditResource, Permission } from '@bookorbit/types';
 import { Controller, DefaultValuePipe, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
 
 import { Auditable } from '../../common/decorators/auditable.decorator';
+import { KeyLibraryScoped } from '../../common/decorators/require-library-access.decorator';
 import { RequireScopedPermission } from '../../common/decorators/require-scoped-permission.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { apiKeyCredentialOf, type RequestUser } from '../../common/types/request-user';
@@ -18,6 +19,7 @@ export class ScannerController {
   ) {}
 
   @Post('libraries/:id/scan')
+  @KeyLibraryScoped()
   @HttpCode(HttpStatus.ACCEPTED)
   async scan(@Param('id', ParseIntPipe) libraryId: number, @CurrentUser() user: RequestUser, @Query('scope') scope?: string) {
     const personalOwner =
@@ -60,6 +62,7 @@ export class ScannerController {
   }
 
   @Post('libraries/:id/refresh-covers')
+  @KeyLibraryScoped()
   @RequireScopedPermission(Permission.ManageLibraries, 'library')
   @HttpCode(HttpStatus.ACCEPTED)
   refreshCovers(@Param('id', ParseIntPipe) libraryId: number) {

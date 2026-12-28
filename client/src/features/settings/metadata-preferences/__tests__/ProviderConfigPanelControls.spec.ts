@@ -173,6 +173,20 @@ describe('ProviderConfigPanel unsaved changes', () => {
     expect(saved.openLibrary.enabled).toBe(true)
     wrapper.unmount()
   })
+
+  it('saves Google Books cover search as a separate opt-in', async () => {
+    const wrapper = mountPanel(makeConfig({ google: { enabled: true, apiKey: 'google-key', coverSearchEnabled: false } }))
+    const checkbox = configureButtonFor(wrapper, 'Google Books').get('input[type="checkbox"]')
+    expect(checkbox.element).toHaveProperty('checked', false)
+
+    await checkbox.setValue(true)
+    await wrapper.get('form').trigger('submit')
+
+    const saved = wrapper.emitted('save')?.[0]?.[0] as ProviderConfigurations
+    // The fork saves only changed fields, so the stored key is not sent back.
+    expect(saved.google).toEqual({ coverSearchEnabled: true })
+    wrapper.unmount()
+  })
 })
 
 describe('ProviderConfigPanel enable requirements', () => {

@@ -53,6 +53,7 @@ function makePrefs(
       },
       saveProviderIds: true,
       providerIdMode,
+      audiobookSourcesForEbooks: providerIdMode === 'existingOnly',
     },
   } as unknown as MetadataFetchPreferences
 }
@@ -98,6 +99,7 @@ describe('MetadataGenreBlocklistSettings', () => {
     expect(body.options?.genres.blocklist).toEqual(['Audiobook', 'Adult'])
     expect(body.options?.genres.maxCount).toBe(3)
     expect(body.options?.providerIdMode).toBe('existingOnly')
+    expect(body.options?.audiobookSourcesForEbooks).toBe(true)
   })
 
   it('does not submit duplicate genre values', async () => {
